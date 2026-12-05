@@ -4,9 +4,10 @@
 
 /*
  * The Wattlebrook look, the same as the gym site in public/index.html (dealt by
- * the design-taste-frontend skill): olive ink on bone, Bricolage Grotesque for
- * headings, Figtree for text, square corners. Status colours stay apart from
- * the brand olive and always come with an icon and a word, never colour alone.
+ * the design-taste-frontend skill, palette chosen 2026-12-06): near-black ink on
+ * steel grey with a burnt orange for actions, Bricolage Grotesque for headings,
+ * Figtree for text, square corners. Status colours stay apart from the brand
+ * orange and always come with an icon and a word, never colour alone.
  */
 
 @custom-variant dark (&:is(.dark *));
@@ -54,16 +55,16 @@
 :root {
   color-scheme: light;
 
-  --background: #ecebe7;
-  --foreground: #38450f;
-  --card: #f6f5f1;
-  --raised: #e1dfd9;
-  --border: #cbc8bd;
-  --muted-foreground: #5a6537;
+  --background: #eeeeeb;
+  --foreground: #1c1d1f;
+  --card: #f7f7f5;
+  --raised: #e3e3df;
+  --border: #c9c9c4;
+  --muted-foreground: #55575b;
 
-  --primary: #38450f;
-  --primary-hover: #4a5a17;
-  --on-primary: #ecebe7;
+  --primary: #c2501b;
+  --primary-hover: #ad4418;
+  --on-primary: #ffffff;
 
   /* Status text on the light cards: all at least 4.5:1. */
   --ok: #2c6420;
