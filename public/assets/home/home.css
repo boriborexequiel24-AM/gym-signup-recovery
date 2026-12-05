@@ -1,7 +1,7 @@
 /*
  * The homepage's own motion, on top of the kit (system.css, motion.css, layout.css).
  * Four pieces, each drawn from a component on 21st.dev and rebuilt here in plain CSS and a
- * little script (home.js), in the page's olive-on-bone look:
+ * little script (home.js), in the page's steel-and-orange look:
  *   1. .hx       the hero photograph opens from a framed card to the full screen as you scroll
  *                (after "Scroll media expansion hero", @arunachalam, MIT)
  *   2. .ticker   two rows of words running in opposite directions, faster while you scroll
@@ -168,6 +168,7 @@ main > .section--hero.hx {
 }
 .ticker__row--outline { color: transparent; -webkit-text-stroke: 1.5px var(--p-inv-ink); }
 .ticker__row--outline .mark { background: var(--p-inv-muted); }
+.ticker__row:not(.ticker__row--outline) .mark { background: var(--p-inv-accent); }
 
 /* ------------------------------------------------------------------ 3. the scattered photos */
 
