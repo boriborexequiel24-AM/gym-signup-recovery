@@ -138,3 +138,10 @@ branches. Every later phase goes through a branch and pull request.
 | 2026-12-05 | The follow-up is a short reply in the application email thread, opening "Hi there" | The subject stays AUTOMATION BUILDER, and no contact name is known |
 | 2026-12-05 | The Loom and email don't mention CI | The GitHub Actions workflow hasn't run on GitHub yet, so it can't be claimed |
 | 2026-12-05 | GitHub Actions turned on, the Supabase CLI pinned to 3.5.0 in CI, and a CI line added to the Loom | Actions was off for the account; "latest" hit GitHub's API rate limit; once CI passed it could be shown |
+| 2026-12-05 | Motion is CSS only (transitions, `@starting-style`, keyframes), no motion library | Every effect here is a fade, slide or roll that CSS runs on the compositor; a library would add weight for nothing |
+| 2026-12-05 | Live-update motion waits for `html[data-live]`, set two frames after each page load | Only what changes while you watch moves; a dashboard never animates every row on first load |
+| 2026-12-05 | The welcome page, plan cards and digit roll play once on load | They're seen once per signup, which is where a bit of delight belongs |
+| 2026-12-05 | Staff rows wash in their status colour when their state changes (keyed on status) | A recovery or a reminder shows up on the dashboard without anyone hunting for it |
+| 2026-12-05 | No count-up on the staff tiles, no scroll effects on the gym site, no motion on frequent controls beyond the existing press | The tiles are numbers people read; the gym site already has its entrance; frequent controls would feel slow |
+| 2026-12-05 | Press feedback now transitions `scale`, not `transform` | Tailwind 4's `active:scale-*` sets the `scale` property, so the old transition snapped instead of easing |
+| 2026-12-05 | Reduced motion keeps fades and drops all movement and growth | Changes stay noticeable without anything sliding or scaling |
