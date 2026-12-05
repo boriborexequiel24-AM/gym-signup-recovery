@@ -153,3 +153,6 @@ branches. Every later phase goes through a branch and pull request.
 | 2026-12-06 | Scroll-linked motion uses CSS scroll-driven animations only; other browsers and reduced motion get the finished layout | No scroll-jacking script, and nothing breaks where it isn't supported |
 | 2026-12-06 | Shaders, 3D carousels, map cards, testimonials and before-and-after sliders left out | Wrong tone for a local gym, or they'd need fake reviews or a map provider |
 | 2026-12-06 | Club hours stack day over time from 1024 to 1279px | The half-width club card squeezed "6am to 9pm" onto three lines |
+| 2026-12-06 | Palette changed from olive on bone to steel and orange: ground `#eeeeeb`, ink `#1c1d1f`, buttons `#c2501b` with white text, accent and footer band `#a8421a`, dark bands near-black with orange `#e0662c` | The design kit files gyms with yoga and spas; a 24/7 strength gym reads better in concrete grey and safety orange, and three design skills agreed on orange |
+| 2026-12-06 | The join flow and staff dashboard take the same palette; status colours unchanged | The signup is reached from the site, so they must match; status colours already pass 4.5:1 on the new grey |
+| 2026-12-06 | Orange for small text is the deeper `#a8421a` (5.2:1); `#c2501b` only fills buttons (4.7:1 with white) | The brighter orange is 4.05:1 on the grey, below AA for small text |
