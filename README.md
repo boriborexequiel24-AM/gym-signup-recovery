@@ -7,7 +7,7 @@ A working demo of an online gym signup that survives a membership system outage.
 - **It recovers on its own** once the membership system is back.
 - **The team knows straight away** that it happened, while the member never sees an error.
 
-**[Try the live demo]([LIVE_URL])**. Take the membership system down yourself, sign up, and watch it wait, retry and recover.
+**[Try the live demo]([LIVE_URL])**. The demo opens on the website of Wattlebrook Fitness, a fictional gym with 8 clubs in NSW. Press "Join now", take the membership system down yourself, sign up, and watch it wait, retry and recover.
 
 > Built by [Zeki](https://workwithzeki.vercel.app) as a working demo for a job application. Wattlebrook Fitness is fictional, payments run in Stripe test mode (no real money moves), and every visitor gets a private session that resets after 24 hours.
 
@@ -102,7 +102,7 @@ Copy `.env.example` to `.env.local` and fill it in. The local secrets are in `su
 npm run dev
 ```
 
-Open http://localhost:3000. The database job reaches your dev server at `host.docker.internal:3000`.
+Open http://localhost:3000 for the gym site, or http://localhost:3000/join to start the demo. The database job reaches your dev server at `host.docker.internal:3000`.
 
 To pay through Stripe locally (optional), add your Stripe test secret key as `STRIPE_SECRET_KEY`, then forward Stripe's webhooks to your dev server with the [Stripe CLI](https://docs.stripe.com/stripe-cli):
 
@@ -116,6 +116,9 @@ It prints a `whsec_...` signing secret: put it in `STRIPE_WEBHOOK_SECRET` and re
 
 | Path | What's in it |
 |---|---|
+| `public/index.html` | The gym website (static, the web developer's side), with `privacy.html`, `terms.html` and `credits.html` |
+| `public/assets/` | The design kit the site loads (from the `design-taste-frontend` skill) and the photos |
+| `app/join/` | The demo's entry page (phase 4 turns it into the join flow) |
 | `supabase/migrations/` | Tables, row-level security, the secret-checked functions, and the background jobs |
 | `lib/signup/worker.ts` | Payment webhook handling and the retry worker |
 | `lib/signup/stripe.ts` | Stripe Checkout page settings and Stripe's webhook |
@@ -127,4 +130,4 @@ It prints a `whsec_...` signing secret: put it in `STRIPE_WEBHOOK_SECRET` and re
 
 ## Built with
 
-Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Supabase (Postgres, Auth, row-level security, pg_cron, pg_net), Stripe (Checkout and webhooks, test mode), n8n, Slack, Vitest, GitHub Actions and Vercel. Built with Claude Code.
+Static HTML and CSS for the gym site (Bricolage Grotesque and Figtree), Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Supabase (Postgres, Auth, row-level security, pg_cron, pg_net), Stripe (Checkout and webhooks, test mode), n8n, Slack, Vitest, GitHub Actions and Vercel. Built with Claude Code.

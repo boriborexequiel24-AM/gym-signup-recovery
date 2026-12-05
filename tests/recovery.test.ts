@@ -185,7 +185,7 @@ describe("safety", () => {
       p_name: "X",
       p_email: "x@example.com",
       p_plan: "standard",
-      p_amount_cents: 1800,
+      p_amount_cents: 1995,
     });
     expect(error?.message).toBe("not_authorized");
   });

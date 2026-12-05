@@ -25,7 +25,7 @@ export async function setMembershipMode(formData: FormData) {
   const mode = String(formData.get("mode"));
   if (mode !== "up" && mode !== "down" && mode !== "flaky") return;
   const demo = demoArea(await createVisitorClient());
-  if (!(await demo.current())) redirect("/");
+  if (!(await demo.current())) redirect("/join");
   await demo.setMembershipMode(mode as MembershipMode);
   revalidatePath("/demo");
 }
@@ -45,7 +45,7 @@ const SIGNUP_LIMIT_MESSAGE = "This demo session has reached its signup limit. Op
 export async function signUp(_previous: SignUpState, formData: FormData): Promise<SignUpState> {
   const demo = demoArea(await createVisitorClient());
   const session = await demo.current();
-  if (!session) redirect("/");
+  if (!session) redirect("/join");
 
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
@@ -90,7 +90,7 @@ export async function signUp(_previous: SignUpState, formData: FormData): Promis
 export async function replayWebhook(formData: FormData) {
   const demo = demoArea(await createVisitorClient());
   const session = await demo.current();
-  if (!session) redirect("/");
+  if (!session) redirect("/join");
   const signup = await demo.signup(String(formData.get("signupId") ?? ""));
   if (!signup || !isPlanId(signup.plan)) return;
   await sendPaymentWebhook({
@@ -116,7 +116,7 @@ async function sendPaymentWebhook(event: PaymentEvent): Promise<{ signupId: stri
   const result = (await response.json().catch(() => null)) as { signupId?: string; error?: string } | null;
   if (response.ok && result?.signupId) return { signupId: result.signupId };
   if (response.status === 429) return { error: SIGNUP_LIMIT_MESSAGE };
-  if (response.status === 409) redirect("/");
+  if (response.status === 409) redirect("/join");
   return { error: "Something went wrong recording the payment. Please try again." };
 }
 

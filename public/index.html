@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en" data-type="place" data-radius="sharp" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wattlebrook Fitness | 24/7 gyms across NSW</title>
+<meta name="description" content="Eight clubs in Sydney, Wollongong, Gosford and Newcastle, open 24/7. Memberships from $16.95 a week with no joining fee. Join online in a few minutes.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wattlebrook Fitness | 24/7 gyms across NSW">
+<meta property="og:description" content="Eight 24/7 clubs across NSW. Memberships from $16.95 a week, no joining fee.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ecebe7">
+<!-- <link rel="canonical" href="https://[the live demo's domain]/"> -->
+<meta name="site-kind" content="other">
+<meta name="page-type" content="place">
+<meta name="page-kind" content="place">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..600&family=Figtree:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<style>
+:root {
+  --p-bg: #ecebe7; --p-surface: #e1dfd9; --p-ink: #38450f; --p-muted: #5a6537;
+  --p-accent: #38450f; --p-accent-ink: #ecebe7; --p-action: #38450f; --p-action-ink: #ecebe7;
+  --p-inv-bg: #38450f; --p-inv-surface: #435020; --p-inv-ink: #ecebe7; --p-inv-muted: #bbbfaf;
+  --p-inv-accent: #ecebe7; --p-inv-accent-ink: #38450f; --p-inv-action: #ecebe7; --p-inv-action-ink: #38450f;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-text: "Figtree", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+}
+</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/picture-develops/moment.js">
+<style>
+  /* square photographs on a place */
+  html[data-type="place"] { --r-lg: 0px; }
+  /* the club list in the visit panel: one district a line, 16/24 */
+  .clubs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+  /* memberships: three plan groups on span-4, then the detail strip (four 1:1 on span-3) */
+  .plans { row-gap: var(--s-6); }
+  .plans .t-label { color: var(--ink); font-weight: 500; margin-bottom: var(--s-3); }
+  .strip { margin-top: var(--s-7); }
+  .strip figure { margin: 0; aspect-ratio: 1; overflow: hidden; }
+  .strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* the place: a wall of four squares from line to line, 2px apart */
+  .wall { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+  .wall li { margin: 0; aspect-ratio: 3 / 4; overflow: hidden; }
+  .head-side { display: grid; justify-items: start; gap: var(--s-2); }
+  /* the head row's side line starts on the split line (the 6/6 line every split shares) */
+  @media (min-width: 640px) {
+    .section-head--split:has(> .head-side) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; }
+  }
+  .head-side > p { margin: 0; }
+  .wall img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .members-line { margin-top: var(--s-5); max-width: 28ch; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .wall li { aspect-ratio: 9 / 16; } }
+  /* picture-develops: the FAQ's one photograph, as tall as the answers beside it */
+  .develop { margin: 0; overflow: hidden; height: min(560px, var(--ly-fit, 560px)); }
+  .develop > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* the name across the close: eleven letters, so smaller than the kit's eight-letter size */
+  .close__word { font-size: clamp(56px, 12vw, 172px); }
+  .ground-brand .mark { background: var(--ink); }
+  /* a tablet keeps the desktop's columns, smaller */
+  @media (max-width: 1023px) {
+    .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wall li { aspect-ratio: 4 / 3; }
+    .clubs { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-5); }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .closing__links .footer__col { grid-column: auto / span 4; }
+    .plans > .span-4 { grid-column: auto / span 4; }
+    .strip > .span-3 { grid-column: auto / span 3; }
+    #faq .grid > .span-6 { grid-column: 1 / span 6; }
+    #faq .develop { grid-column: 7 / span 6; height: 100%; max-height: 560px; }
+  }
+  @media (max-width: 639px) {
+    .strip > .span-3 { grid-column: auto / span 6; }
+    .wall li { aspect-ratio: 1; }
+    .clubs-label, .members-line, .footer__brand { display: none; }
+    .clubs { row-gap: 0; }
+    #visit .section-head { margin-bottom: var(--s-5); }
+    .closing__links .footer__col { grid-column: auto / span 4; }
+    .develop { height: auto; aspect-ratio: 16 / 9; margin-top: var(--s-6); }
+    .close__word { font-size: clamp(48px, 15vw, 80px); }
+  }
+</style>
+</head>
+<body>
+<!-- type: place (a gym with eight clubs; the door decides)
+     deal: hero place (printed), nav nav-split, footer footer-columns, rhythm colour-band (the close on
+     .ground-brand), buttons arrow, mark leaf, offer strip, place wall (dealt trio first; dealt again because a trio of three heights fails the row-lines check), type moment name (close-word),
+     palette olive-on-bone (a gym floor's rubber and steel greens, calm and not neon), type bricolage
+     moments: picture-develops on the FAQ's photograph (one moment: the page has five sections, under the eight
+     that take two)
+     Photographs: Wikimedia Commons stand-ins, listed in credits.html, to be replaced by the gym's own. -->
+
+<header class="nav nav--split">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="leaf" aria-hidden="true"></span>Wattlebrook</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#visit">Clubs</a></div>
+      <div class="nav__item">
+        <a class="nav__link" href="#memberships">Memberships <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <a class="menu-card span-4" href="#memberships">
+              <div class="panel"><img class="frame__img" src="assets/img/photo-f9683084-500.webp" alt="Weight benches set out in a row" width="500" height="375" loading="lazy"></div>
+              <span class="t-card">No lock-in</span>
+              <span class="t-small muted">$23.95 a week, leave with 14 days' notice</span>
+            </a>
+            <a class="menu-card span-4" href="#memberships">
+              <div class="panel"><img class="frame__img" src="assets/img/photo-f174898456-500.webp" alt="Exercise bikes lined up along tall windows" width="500" height="331" loading="lazy"></div>
+              <span class="t-card">6 months</span>
+              <span class="t-small muted">$19.95 a week for half a year</span>
+            </a>
+            <a class="menu-card span-4" href="#memberships">
+              <div class="panel"><img class="frame__img" src="assets/img/photo-f52769646-500.webp" alt="A rowing machine on a gym floor" width="500" height="234" loading="lazy"></div>
+              <span class="t-card">12 months</span>
+              <span class="t-small muted">$16.95 a week, our lowest price</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#inside">Inside</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">FAQ</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="/join">Join now</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--place" data-enter aria-labelledby="hero-h">
+    <picture class="hero__bg" data-phone-fill>
+      <source media="(max-width: 639px)" srcset="assets/img/photo-f194715069-780x975.webp 780w" sizes="100vw">
+      <img src="assets/img/photo-f194715069.webp" srcset="assets/img/photo-f194715069-500.webp 500w, assets/img/photo-f194715069-960.webp 960w, assets/img/photo-f194715069-1280.webp 1280w, assets/img/photo-f194715069.webp 1920w" sizes="100vw" width="1920" height="1280" alt="Rows of weight machines and benches across a bright gym floor" fetchpriority="high" decoding="async" style="--ly-pos: 50% 60%" data-source="stand-in" data-subject="stand-in">
+    </picture>
+    <div class="wrap">
+      <div class="hero-text">
+        <div class="hero__text">
+          <h1 id="hero-h">24/7 gyms across New South Wales</h1>
+          <p class="hero__lead">Eight clubs from $16.95 a week. Join online and your door code arrives in minutes.</p>
+          <div class="btn-row"><a class="btn btn--primary" href="/join">Join now<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="visit" data-place="visit" aria-labelledby="visit-h" style="--h: 1">
+    <div class="wrap">
+      <div class="section-head"><h2 id="visit-h">Our eight clubs</h2></div>
+      <div class="grid">
+        <div class="visit visit--card span-6">
+          <div class="visit__cols">
+            <div class="visit__col">
+              <p class="t-label clubs-label">Clubs</p>
+              <ul class="clubs">
+                <li><a class="link" href="https://www.openstreetmap.org/search?query=Parramatta%20NSW">Parramatta</a></li>
+                <li><a class="link" href="https://www.openstreetmap.org/search?query=Newtown%20NSW">Newtown</a></li>
+                <li><a class="link" href="https://www.openstreetmap.org/search?query=Bondi%20Junction%20NSW">Bondi Junction</a></li>
+                <li><a class="link" href="https://www.openstreetmap.org/search?query=Chatswood%20NSW">Chatswood</a></li>
+                <li><a class="link" href="https://www.openstreetmap.org/search?query=Penrith%20NSW">Penrith</a></li>
+                <li><a class="link" href="https://www.openstreetmap.org/search?query=Wollongong%20NSW">Wollongong</a></li>
+                <li><a class="link" href="https://www.openstreetmap.org/search?query=Gosford%20NSW">Gosford</a></li>
+                <li><a class="link" href="https://www.openstreetmap.org/search?query=Newcastle%20West%20NSW">Newcastle West</a></li>
+              </ul>
+            </div>
+            <div class="visit__col">
+              <p class="t-label">Staffed hours</p>
+              <dl class="hours" data-tz="Australia/Sydney" data-assumed><dt>Mon to Fri</dt><dd>6am to 9pm</dd><dt>Sat and Sun</dt><dd>8am to 2pm</dd></dl>
+              <p class="members-line">Members get in at any hour with their door code.</p>
+            </div>
+          </div>
+        </div>
+        <figure class="pl-photo span-6 start-7">
+          <img src="assets/img/photo-f174898454.webp" srcset="assets/img/photo-f174898454-500.webp 500w, assets/img/photo-f174898454-960.webp 960w, assets/img/photo-f174898454.webp 1280w" sizes="(max-width: 1023px) 100vw, 588px" width="1280" height="848" alt="A bright room of weight machines on a pale wooden floor" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in">
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="memberships" aria-labelledby="plans-h" style="--h: 1; --hm: 2">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div><h2 id="plans-h">Memberships for all eight clubs</h2></div>
+        <div class="head-side"><p>No joining fee on any plan.</p><a class="link" href="#faq">Read the FAQ</a></div>
+      </div>
+      <div class="grid plans">
+        <div class="span-4">
+          <p class="t-label">No lock-in</p>
+          <ul class="rows">
+            <li><span class="rows__name">Weekly price</span><span class="rows__value" data-assumed>$23.95</span></li>
+            <li><span class="rows__name">Minimum term</span><span class="rows__value">None</span></li>
+            <li><span class="rows__name">Notice to leave</span><span class="rows__value">14 days</span></li>
+            <li><span class="rows__name">Bring a friend</span><span class="rows__value">No</span></li>
+          </ul>
+        </div>
+        <div class="span-4">
+          <p class="t-label">6 months</p>
+          <ul class="rows">
+            <li><span class="rows__name">Weekly price</span><span class="rows__value" data-assumed>$19.95</span></li>
+            <li><span class="rows__name">Minimum term</span><span class="rows__value">6 months</span></li>
+            <li><span class="rows__name">Notice to leave</span><span class="rows__value">After the term</span></li>
+            <li><span class="rows__name">Bring a friend</span><span class="rows__value">Once a month</span></li>
+          </ul>
+        </div>
+        <div class="span-4">
+          <p class="t-label">12 months</p>
+          <ul class="rows">
+            <li><span class="rows__name">Weekly price</span><span class="rows__value" data-assumed>$16.95</span></li>
+            <li><span class="rows__name">Minimum term</span><span class="rows__value">12 months</span></li>
+            <li><span class="rows__name">Notice to leave</span><span class="rows__value">After the term</span></li>
+            <li><span class="rows__name">Bring a friend</span><span class="rows__value">Any visit</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid strip">
+        <figure class="span-3"><img src="assets/img/photo-f193413095-960.webp" srcset="assets/img/photo-f193413095-500.webp 500w, assets/img/photo-f193413095-960.webp 960w" sizes="(max-width: 639px) 250px, 430px" width="960" height="639" alt="Gloved hands gripping a barbell before a lift" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></figure>
+        <figure class="span-3"><img src="assets/img/photo-f156182327-960.webp" srcset="assets/img/photo-f156182327-500.webp 500w, assets/img/photo-f156182327-960.webp 960w" sizes="(max-width: 639px) 220px, 380px" width="960" height="720" alt="A rack of dumbbells in different colours" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></figure>
+        <figure class="span-3"><img src="assets/img/photo-f103936836-960.webp" srcset="assets/img/photo-f103936836-500.webp 500w, assets/img/photo-f103936836-960.webp 960w" sizes="(max-width: 639px) 370px, 640px" width="960" height="432" alt="A row of kettlebells on the floor" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></figure>
+        <figure class="span-3"><img src="assets/img/photo-f94843216-960.webp" srcset="assets/img/photo-f94843216-500.webp 500w, assets/img/photo-f94843216-960.webp 960w" sizes="(max-width: 639px) 250px, 430px" width="960" height="641" alt="Two hands each holding a black dumbbell" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="inside" aria-labelledby="inside-h" style="--h: 1">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div><h2 id="inside-h">Photos from inside the clubs</h2></div>
+        <div class="head-side"><p>Racks, free weights, bikes and a stretch room.</p><a class="link" href="#visit">Find your club</a></div>
+      </div>
+      <!-- the wall: four photographs 2px apart, line to line (sections.md, the place); the wall as a whole holds both lines -->
+      <ul class="wall">
+        <li><img src="assets/img/photo-f197293341-500.webp" srcset="assets/img/photo-f197293341-500.webp 500w, assets/img/photo-f197293341-960.webp 960w" sizes="(max-width: 639px) 50vw, 400px" width="500" height="749" alt="A person walking to the stretch room with a rolled mat on their back" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></li>
+        <li><img src="assets/img/photo-f116757751-500.webp" srcset="assets/img/photo-f116757751-500.webp 500w, assets/img/photo-f116757751-960.webp 960w" sizes="(max-width: 639px) 50vw, 400px" width="500" height="749" alt="Hands unrolling an exercise mat" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></li>
+        <li><img src="assets/img/photo-f193450156-960.webp" srcset="assets/img/photo-f193450156-500.webp 500w, assets/img/photo-f193450156-960.webp 960w" sizes="(max-width: 639px) 260px, 600px" width="960" height="639" alt="Legs stretched out on a mat on the gym floor" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></li>
+        <li><img src="assets/img/photo-f174898456-960.webp" srcset="assets/img/photo-f174898456-500.webp 500w, assets/img/photo-f174898456-960.webp 960w" sizes="(max-width: 639px) 260px, 600px" width="960" height="636" alt="Exercise bikes lined up along tall windows" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h" style="--h: 1">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-6">
+          <div class="section-head"><h2 id="faq-h">Questions before you join</h2></div>
+          <div class="faq">
+            <div class="faq__item"><h3>What do I pay to join the gym?</h3><p>Only your first week today. After that your plan comes out weekly by direct debit.</p></div>
+            <div class="faq__item"><h3>When can I train at the gym?</h3><p>Straight away. Your door code arrives by email a few minutes after you pay.</p></div>
+            <div class="faq__item"><h3>What if my membership is slow to start?</h3><p>You get a temporary pass the moment you pay. Show it at the desk and train the same day.</p></div>
+          </div>
+        </div>
+        <figure class="develop span-6 start-7" data-moment="picture-develops"><img src="assets/img/photo-f9683084.webp" srcset="assets/img/photo-f9683084-500.webp 500w, assets/img/photo-f9683084-960.webp 960w, assets/img/photo-f9683084.webp 1280w" sizes="(max-width: 1023px) 100vw, 588px" width="1280" height="960" alt="Weight benches set out in a row, ready for the morning" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></figure>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing ground-brand" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Train at Wattlebrook this week</h2><p class="t-lead">From $16.95 a week. No joining fee.</p></div>
+        <a class="btn btn--primary" href="/join">Join now<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">Wattlebrook</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4 footer__brand">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="leaf" aria-hidden="true"></span>Wattlebrook</a>
+          <p class="footer__lede">Eight 24/7 gyms across New South Wales.</p>
+        </div>
+        <div class="span-2 start-7 footer__col"><h3>Gym</h3><ul><li><a href="#visit">Clubs</a></li><li><a href="#memberships">Memberships</a></li><li><a href="#inside">Inside</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="#faq">FAQ</a></li><li><a href="mailto:hello@wattlebrook.example">Email us</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Legal</h3><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Wattlebrook Fitness, a fictional gym for a demo. No real payments.</span>
+        <a class="credits" href="credits.html">Photographs via Wikimedia Commons</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="/join">Join now</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>

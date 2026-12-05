@@ -62,7 +62,7 @@ const ALERT_LOOK: Record<string, { label: string; icon: LucideIcon; style: strin
 export default async function DemoPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
   const demo = demoArea(await createVisitorClient());
   const session = await demo.current();
-  if (!session) redirect("/");
+  if (!session) redirect("/join");
   const { checkout } = await searchParams;
   const paymentMode = stripeSettings() ? "stripe" : "simulated";
   const { signups, events, alerts, members, readAt: now } = await demo.snapshot();

@@ -25,3 +25,6 @@ supabase/.temp/
 supabase/.branches/
 
 
+
+# design skill working files (checks, screenshots, deal history)
+.taste-skill/

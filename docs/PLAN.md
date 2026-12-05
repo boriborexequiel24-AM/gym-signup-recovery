@@ -60,7 +60,7 @@ Each phase gets its own branch and pull request, and stops for Zeki's review.
 |---|---|---|
 | 1 | Baseline | Docker, the 11 tests, first commit, `CLAUDE.md`, this plan, workspace `CLAUDE.md` entry |
 | 2 | Stripe | Test-mode Checkout and webhook, simulated fallback kept |
-| 3 | Website | New look, five pages, photos |
+| 3 | Website | New look, one-page gym site plus `/join`, photos |
 | 4 | Join flow | Demo controls panel, outbox, unfinished-signup follow-up |
 | 5 | Staff dashboard | `/staff`, then a `break-ui` pass across the site |
 | 6 | Deploy | `gym` schema on Supabase, n8n workflows, Slack channel, Vercel production |
@@ -94,3 +94,11 @@ branches. Every later phase goes through a branch and pull request.
 | 2026-12-05 | Wrong amount, currency or plan returns 400 and saves nothing | Stripe signed it, so it means a setup mistake; the failed delivery shows in Stripe's dashboard |
 | 2026-12-05 | Signup limit checked before opening Checkout too | Nobody should pay on Stripe for a signup the demo would refuse |
 | 2026-12-05 | "Replay webhook" stays simulated, also for Stripe payments | It shows a repeated delivery being ignored; real resends come from Stripe's dashboard |
+| 2026-12-05 | The gym site is one page (clubs, memberships, inside, FAQ) plus `/join`, not five pages | The design skill builds a place as one page of screens; every planned page is a section on it |
+| 2026-12-05 | The gym site is static HTML in `public/`, served at `/` by a Next rewrite | It is the web developer's side, kept apart from the Next app; the design kit loads as plain files |
+| 2026-12-05 | The old demo landing moved from `/` to `/join` | `/` is now the gym site; phase 4 rebuilds `/join` as the real join flow |
+| 2026-12-05 | Photos are Wikimedia Commons stand-ins, not Unsplash | Commons gave free-licence gym photos with clear credits; all 12 credited on `credits.html` |
+| 2026-12-05 | Look dealt by the design skill: olive on bone, Bricolage Grotesque and Figtree, square photos | The skill deals the look so it isn't picked by taste; olive reads as a gym floor, not neon |
+| 2026-12-05 | One moment (the FAQ photo develops), not two | The skill gives two only to pages of eight sections or more; this one has five |
+| 2026-12-05 | Plans renamed No lock-in, 6 months, 12 months at $23.95, $19.95, $16.95 a week | Matches the site; the database ids (casual, standard, annual) stay so no migration is needed |
+| 2026-12-05 | Every page says the gym is fictional in its footer, not in a banner | One plain line keeps it honest without covering the site |

@@ -10,11 +10,15 @@ export type Alert = Database["gym"]["Tables"]["alerts"]["Row"];
 export type MembershipRecord = Database["gym"]["Tables"]["membership_members"]["Row"];
 export type MembershipMode = "up" | "down" | "flaky";
 
-/** Sample weekly prices in Australian dollars. */
+/**
+ * Sample weekly prices in Australian dollars, the same as the website's
+ * Memberships section (public/index.html). The ids are fixed by the database's
+ * check constraint; the labels are what members see.
+ */
 export const PLANS = {
-  casual: { label: "Casual", weeklyCents: 2500 },
-  standard: { label: "Standard", weeklyCents: 1800 },
-  annual: { label: "Annual", weeklyCents: 1500 },
+  casual: { label: "No lock-in", weeklyCents: 2395 },
+  standard: { label: "6 months", weeklyCents: 1995 },
+  annual: { label: "12 months", weeklyCents: 1695 },
 } as const;
 export type PlanId = keyof typeof PLANS;
 

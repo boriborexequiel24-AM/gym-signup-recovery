@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Generated files.
     "lib/database.types.ts",
+    // The design kit copied from the design-taste-frontend skill (vendored, not ours to lint).
+    "public/assets/**",
   ]),
 ]);
 

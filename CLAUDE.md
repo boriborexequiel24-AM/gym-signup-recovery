@@ -16,15 +16,20 @@ Plan agreed 2026-12-05. Full plan, decisions and phases in [docs/PLAN.md](docs/P
 |---|---|
 | 1. Baseline | Done 2026-12-05: 11 tests pass, typecheck, lint and build clean, first commit on `main` |
 | 2. Stripe test mode | Code done 2026-12-05 on `phase-2/stripe`: Checkout, webhook, simulated fallback, 21 tests pass. Not yet tried against a real Stripe account (needs Zeki's test keys and the Stripe CLI). |
-| 3. Website | Not started |
+| 3. Website | Done 2026-12-05 on `phase-3/website`: one-page gym site in `public/` at `/`, old landing moved to `/join`, design skill gate PASS, 21 tests pass. Photos are Commons stand-ins. |
 | 4. Join flow, outbox, follow-up | Not started |
 | 5. Staff dashboard, stress test | Not started |
 | 6. Deploy | Not started |
 | 7. Loom script, follow-up email | Not started |
 
 ## How things work
-- One Next.js app. The gym website is the web developer's side; `lib/signup/`, `app/api/` and
-  `supabase/` are the backend side. Keep that line clear.
+- One Next.js app. The gym website is the web developer's side: static HTML in `public/`
+  (`index.html`, legal pages, the design kit in `public/assets/`), served at `/` by a rewrite in
+  `next.config.ts`. `lib/signup/`, `app/api/` and `supabase/` are the backend side. Keep that line clear.
+- The site was built with the `design-taste-frontend` skill. Its working files live in
+  `.taste-skill/` (gitignored). Re-run its checks after changing `public/index.html`.
+- Plan prices live in two places: `lib/signup/types.ts` (`PLANS`) and the Memberships section of
+  `public/index.html`. Change both together.
 - Our database is the source of truth, not the membership system. The payment webhook saves the
   signup first (unique payment ID), then tries the membership system. A pg_cron job retries.
 - Every create in the membership system is "check, then create", so retries never duplicate.
