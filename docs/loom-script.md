@@ -114,6 +114,11 @@ database functions and jobs in Supabase, the Stripe webhook, and the n8n workflo
 tests that run against a real Postgres database, not mocks, covering outages, timeouts, repeated
 webhooks and the reminder.
 
+*Click the Actions tab and point at the green CI run.*
+
+And every change runs typecheck, lint, those tests and a build on GitHub, on a fresh database
+each time, before it goes live.
+
 Three things it got wrong, and how I fixed them:
 
 *Scroll to the "What happens when things go wrong" section, or stay on the README.*
