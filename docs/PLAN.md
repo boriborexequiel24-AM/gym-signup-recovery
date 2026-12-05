@@ -1,0 +1,89 @@
+# Plan: Wattlebrook Fitness signup demo
+
+Agreed with Zeki on 2026-12-05, after a full design interview.
+
+## Goal
+
+A public, working demo of the hiring company's first priority, sent as a follow-up to the job
+application already sent. Their post: "We're moving membership signup onto our own website so new
+members can join and pay in minutes. Our web developer builds the pages; you'll build everything
+behind them." Their automation question asks what happens when a member pays but the membership
+system is down for 10 minutes. This demo answers it with something they can click.
+
+It has two halves in one app:
+
+- **The web developer's side:** a gym website for Wattlebrook Fitness (fictional, 8 clubs in NSW).
+- **Our side:** everything behind the signup. Payment, member record, access details, alerts,
+  retries, and follow-up for people who don't finish.
+
+## Scope
+
+### Website
+- Pages: Home, Memberships (three plans in AUD), Clubs (8 NSW locations), Join, FAQ.
+- No class timetable, no member login.
+- Design skills: `design-taste-frontend` leads, `mobile-native` for the join flow, `break-ui` for
+  worst-case data. Not `impeccable` or `ui-ux-pro-max` (they'd fight the lead skill).
+- A fresh look replaces the Nov 28 orange and green theme. The existing signup screens move to it.
+- Free-licence Unsplash photos, credited in the footer. Each download is listed (file, source,
+  size) and approved by Zeki first.
+- Every page is marked as a demo.
+
+### Backend
+- Stripe hosted Checkout in test mode, plus the existing simulated payment as a fallback when
+  Stripe keys aren't set.
+- Signup saved first, keyed on the payment ID. Temporary pass when the membership system is down.
+- Retries every minute (1, 2, 4, then 8 minute gaps, 8 attempts max), each one "check, then create".
+- Alerts to `#wattlebrook-alerts` through a new n8n workflow.
+- Unfinished signups: our own timer marks "started checkout, not paid" and sends a "finish joining"
+  message (2 minutes in the demo, a few hours in production). Stripe's `checkout.session.expired`
+  is the backup. A late payment cancels the follow-up.
+- Emails (welcome, temporary pass, access details, follow-up) show in an on-screen outbox. One
+  switch sends real emails through n8n's Gmail node, only ever to Zeki's own address, for the Loom.
+
+### How it's shown
+- A floating "Demo controls" panel on Join sets the membership system to up, down or flaky.
+- A `/staff` dashboard shows signups, retries, alerts and membership system health. Each visitor
+  sees only their own session. No login.
+
+### Where it runs
+- The shared Supabase project, in its own `gym` schema. Never `public`, `leads` or `ops`.
+- Migrations run through the Supabase connector, each shown to Zeki first. If the connector can't
+  reach the project, Zeki runs them by hand in the SQL Editor.
+- Zeki's existing n8n and Slack. New workflow and channel only.
+- Vercel production, from a public GitHub repo. Pushed only when Zeki says so.
+
+## Phases
+
+Each phase gets its own branch and pull request, and stops for Zeki's review.
+
+| # | Phase | What's in it |
+|---|---|---|
+| 1 | Baseline | Docker, the 11 tests, first commit, `CLAUDE.md`, this plan, workspace `CLAUDE.md` entry |
+| 2 | Stripe | Test-mode Checkout and webhook, simulated fallback kept |
+| 3 | Website | New look, five pages, photos |
+| 4 | Join flow | Demo controls panel, outbox, unfinished-signup follow-up |
+| 5 | Staff dashboard | `/staff`, then a `break-ui` pass across the site |
+| 6 | Deploy | `gym` schema on Supabase, n8n workflows, Slack channel, Vercel production |
+| 7 | Wrap-up | Loom script in `docs/`, short follow-up reply in the application thread |
+
+Phase 1 is committed straight to `main`, since a repo needs a first commit before it can have
+branches. Every later phase goes through a branch and pull request.
+
+## What Zeki does
+
+- Creates a free Stripe account and pastes its test keys into `.env.local`.
+- Approves each photo download, each hosted migration and each push.
+
+## Decisions
+
+| Date | Decision | Reason |
+|---|---|---|
+| 2026-12-05 | Build on the Nov 28 code instead of starting over | It already covers the outage scenario, with tests |
+| 2026-12-05 | One Next.js app with a clear line between site and backend | Mirrors their split without doubling the deploy setup |
+| 2026-12-05 | Stripe hosted Checkout in test mode, simulated fallback kept | Card details never touch the app, and Stripe is on their list |
+| 2026-12-05 | Own timer for unfinished signups, Stripe expiry as backup | Stripe Checkout can't expire sooner than 30 minutes |
+| 2026-12-05 | Emails go to an on-screen outbox, real sending only to Zeki | A public demo must not email addresses visitors type in |
+| 2026-12-05 | Fictional Wattlebrook Fitness with 8 NSW clubs | Mirrors their setup without using their brand |
+| 2026-12-05 | Shared Supabase project, `gym` schema only | Free plan limit, and the code already assumes it |
+| 2026-12-05 | Local Supabase ports moved from 553xx to 443xx | Windows reserved 55252 to 55351, so Docker couldn't bind them and every test failed |
+| 2026-12-05 | First commit straight to `main`, later phases by pull request | A repo needs a first commit before it can have branches |

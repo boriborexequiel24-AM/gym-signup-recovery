@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wattlebrook design options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:wght@600;700&family=Montserrat:wght@400;500;600;700&family=Fira+Code:wght@500;600;700&family=Fira+Sans:wght@400;500;600&family=Bebas+Neue&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+  /* Generated from three ui-ux-pro-max design systems (B, C, D). Same content in each. */
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: system-ui, sans-serif; background: #e7e5e4; color: #1c1917; padding: 24px 16px 48px; }
+  .intro { max-width: 1320px; margin: 0 auto 20px; }
+  .intro h1 { font-size: 22px; }
+  .intro p { margin-top: 4px; color: #44403c; font-size: 15px; }
+  .grid { max-width: 1320px; margin: 0 auto; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+  .label { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+  .label span { font-weight: 400; color: #57534e; }
+
+  .opt { background: var(--bg); color: var(--fg); font-family: var(--body); padding: 20px; border-radius: var(--r-outer); min-width: 0; }
+  .opt * { min-width: 0; }
+  .head { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 38px; height: 38px; display: grid; place-items: center; background: var(--primary); color: var(--on-primary); border-radius: var(--r); font-family: var(--display); font-weight: 700; font-size: 16px; }
+  .name { font-family: var(--display); font-weight: 700; font-size: var(--name-size); letter-spacing: var(--display-track); text-transform: var(--display-case); line-height: 1.1; }
+  .sub { font-size: 13px; color: var(--muted); }
+  h2.hero { font-family: var(--display); font-weight: 700; font-size: var(--hero-size); line-height: 1; letter-spacing: var(--display-track); text-transform: var(--display-case); margin: 18px 0 8px; }
+  .lede { font-size: 15px; color: var(--muted); line-height: 1.5; }
+  .card { background: var(--card); border: var(--card-border); border-radius: var(--r-card); padding: 16px; margin-top: 14px; box-shadow: var(--shadow); }
+  .card h3 { font-family: var(--display); font-weight: 700; font-size: var(--h3-size); letter-spacing: var(--display-track); text-transform: var(--display-case); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .step { display: inline-grid; place-items: center; width: 26px; height: 26px; background: var(--primary); color: var(--on-primary); border-radius: var(--r); font-size: 14px; }
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .mode { min-height: 48px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: var(--r); font-weight: 600; font-size: 14px; color: var(--muted); background: var(--field); }
+  .mode.on { border-color: var(--crit); background: var(--crit-soft); color: var(--crit); }
+  .btn { margin-top: 12px; min-height: 48px; width: 100%; display: grid; place-items: center; background: var(--cta); color: var(--on-cta); border: var(--btn-border); border-radius: var(--r); font-family: var(--btn-font); font-weight: 700; font-size: var(--btn-size); letter-spacing: var(--display-track); text-transform: var(--display-case); box-shadow: var(--btn-shadow); }
+  .member { border: 1px solid var(--pend); background: var(--pend-soft); border-radius: var(--r); padding: 12px; font-size: 14px; }
+  .member.ok-member { border-color: var(--ok); background: var(--ok-soft); }
+  .member.ok-member strong { color: var(--ok); }
+  .member strong { color: var(--pend); display: flex; align-items: center; gap: 6px; font-size: 15px; }
+  .pass { display: inline-block; margin-top: 8px; background: var(--field); padding: 4px 12px; border-radius: var(--r); font-family: var(--display); font-weight: 700; font-size: 24px; letter-spacing: 0.12em; }
+  .alert { display: flex; gap: 8px; align-items: flex-start; border-radius: var(--r); padding: 9px 10px; font-size: 14px; margin-top: 8px; border: 1px solid; }
+  .alert b { white-space: nowrap; }
+  .alert span { color: var(--fg); }
+  .warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+  .crit { background: var(--crit-soft); color: var(--crit); border-color: var(--crit); }
+  .info { background: var(--info-soft); color: var(--info); border-color: var(--info); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .row small { display: block; color: var(--muted); font-size: 12px; font-family: var(--mono, inherit); }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: var(--r); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .b-pend { background: var(--pend-soft); color: var(--pend); }
+  .b-ok { background: var(--ok-soft); color: var(--ok); }
+  .dup { display: inline-flex; align-items: center; gap: 6px; background: var(--ok-soft); color: var(--ok); padding: 4px 10px; border-radius: var(--r); font-weight: 600; font-size: 14px; }
+  svg { width: 15px; height: 15px; flex-shrink: 0; margin-top: 2px; }
+
+  /* B: Premium Studio. Minimalism & Swiss Style, black + gold, Cormorant / Montserrat. */
+  .b {
+    --bg: #fafaf9; --fg: #0c0a09; --card: #ffffff; --field: #f5f5f4; --muted: #57534e; --line: #d6d3d1;
+    --primary: #1c1917; --on-primary: #ffffff; --cta: #1c1917; --on-cta: #ffffff; --accent: #a16207;
+    --display: "Cormorant", Georgia, serif; --body: "Montserrat", system-ui, sans-serif; --btn-font: "Montserrat", sans-serif;
+    --display-track: 0; --display-case: none; --name-size: 22px; --hero-size: 40px; --h3-size: 22px; --btn-size: 14px;
+    --r: 4px; --r-card: 4px; --r-outer: 4px; --card-border: 1px solid #e7e5e4; --shadow: none; --btn-border: 0; --btn-shadow: none;
+    --ok: #15803d; --ok-soft: #dcfce7; --pend: #1d4ed8; --pend-soft: #dbeafe; --warn: #92400e; --warn-soft: #fef3c7;
+    --crit: #b91c1c; --crit-soft: #fee2e2; --info: #1e40af; --info-soft: #eff6ff;
+  }
+  .b .logo { background: transparent; color: var(--accent); border: 1px solid var(--accent); font-family: "Cormorant", serif; font-size: 20px; }
+  .b .step { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .b .btn { letter-spacing: 0.08em; text-transform: uppercase; }
+
+  /* C: Ops Console. Dark Mode (OLED), operational green, Fira Code / Fira Sans. */
+  .c {
+    --bg: #0f172a; --fg: #f8fafc; --card: #111827; --field: #1e293b; --muted: #cbd5e1; --line: #334155;
+    --primary: #16a34a; --on-primary: #000000; --cta: #22c55e; --on-cta: #052e16;
+    --display: "Fira Code", ui-monospace, monospace; --body: "Fira Sans", system-ui, sans-serif; --btn-font: "Fira Code", monospace; --mono: "Fira Code", monospace;
+    --display-track: 0; --display-case: none; --name-size: 18px; --hero-size: 30px; --h3-size: 17px; --btn-size: 15px;
+    --r: 6px; --r-card: 8px; --r-outer: 10px; --card-border: 1px solid #334155; --shadow: none; --btn-border: 0; --btn-shadow: 0 0 18px rgb(34 197 94 / 0.25);
+    --ok: #4ade80; --ok-soft: rgb(34 197 94 / 0.15); --pend: #93c5fd; --pend-soft: rgb(96 165 250 / 0.15); --warn: #fcd34d; --warn-soft: rgb(251 191 36 / 0.13);
+    --crit: #fca5a5; --crit-soft: rgb(239 68 68 / 0.17); --info: #93c5fd; --info-soft: rgb(96 165 250 / 0.12);
+  }
+  .c .hero::before { content: "> "; color: #22c55e; }
+
+  /* D: Bold Brutalist. Brutalism, team red, Bebas Neue / Source Sans 3. */
+  .d {
+    --bg: #fef2f2; --fg: #450a0a; --card: #ffffff; --field: #fff7f7; --muted: #7f1d1d; --line: #450a0a;
+    --primary: #dc2626; --on-primary: #ffffff; --cta: #dc2626; --on-cta: #ffffff;
+    --display: "Bebas Neue", Impact, sans-serif; --body: "Source Sans 3", system-ui, sans-serif; --btn-font: "Bebas Neue", Impact, sans-serif;
+    --display-track: 0.02em; --display-case: uppercase; --name-size: 26px; --hero-size: 52px; --h3-size: 26px; --btn-size: 24px;
+    --r: 0; --r-card: 0; --r-outer: 0; --card-border: 3px solid #450a0a; --shadow: 6px 6px 0 #450a0a; --btn-border: 3px solid #450a0a; --btn-shadow: 4px 4px 0 #450a0a;
+    --ok: #166534; --ok-soft: #dcfce7; --pend: #1e40af; --pend-soft: #dbeafe; --warn: #92400e; --warn-soft: #fef3c7;
+    --crit: #ffffff; --crit-soft: #7f1d1d; --info: #1e40af; --info-soft: #eff6ff;
+  }
+  .d .crit span { color: #ffffff; }
+  .d .mode { font-family: "Bebas Neue", sans-serif; font-size: 20px; font-weight: 400; border-width: 3px; border-color: #450a0a; }
+  .d .alert, .d .member { border-width: 2px; }
+
+  .round { max-width: 1320px; margin: 36px auto 14px; font-size: 18px; }
+
+  /* E: Friendly Wellness. Soft, rounded, coral + blue + green, Varela Round / Nunito Sans. */
+  .e {
+    --bg: #f5f5f7; --fg: #1c1c1e; --card: #ffffff; --field: #f2eef2; --muted: #475569; --line: #e5e5ea;
+    --primary: #ff4d4d; --on-primary: #000000; --cta: #ff4d4d; --on-cta: #000000;
+    --display: "Varela Round", system-ui, sans-serif; --body: "Nunito Sans", system-ui, sans-serif; --btn-font: "Varela Round", sans-serif;
+    --display-track: 0; --display-case: none; --name-size: 20px; --hero-size: 34px; --h3-size: 19px; --btn-size: 16px;
+    --r: 14px; --r-card: 22px; --r-outer: 28px; --card-border: 0; --shadow: 0 6px 20px rgb(28 28 30 / 0.07); --btn-border: 0; --btn-shadow: 0 6px 16px rgb(255 77 77 / 0.3);
+    --ok: #047857; --ok-soft: #d1fae5; --pend: #1d4ed8; --pend-soft: #dbeafe; --warn: #92400e; --warn-soft: #fef3c7;
+    --crit: #b91c1c; --crit-soft: #fee2e2; --info: #1e40af; --info-soft: #e0ecff;
+  }
+  .e .logo { border-radius: 50%; }
+  .e .step { border-radius: 50%; }
+  .e .mode { border-radius: 999px; }
+
+  /* F: Bento Grid. Apple-style tiles, trust blue + orange CTA, Plus Jakarta Sans. */
+  .f {
+    --bg: #f5f5f7; --fg: #1e293b; --card: #ffffff; --field: #f1f5f9; --muted: #475569; --line: #e2e8f0;
+    --primary: #2563eb; --on-primary: #ffffff; --cta: #ea580c; --on-cta: #000000;
+    --display: "Plus Jakarta Sans", system-ui, sans-serif; --body: "Plus Jakarta Sans", system-ui, sans-serif; --btn-font: "Plus Jakarta Sans", sans-serif;
+    --display-track: -0.01em; --display-case: none; --name-size: 18px; --hero-size: 26px; --h3-size: 16px; --btn-size: 15px;
+    --r: 10px; --r-card: 24px; --r-outer: 28px; --card-border: 0; --shadow: 0 4px 6px rgb(0 0 0 / 0.05); --btn-border: 0; --btn-shadow: none;
+    --ok: #15803d; --ok-soft: #dcfce7; --pend: #1d4ed8; --pend-soft: #dbeafe; --warn: #92400e; --warn-soft: #fef3c7;
+    --crit: #b91c1c; --crit-soft: #fee2e2; --info: #1e40af; --info-soft: #eff6ff;
+  }
+  .f .bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  .f .bento .card { margin-top: 0; }
+  .f .span2 { grid-column: span 2; }
+  .f .tile-hero { background: #1e293b; color: #f8fafc; }
+  .f .tile-hero .lede { color: #cbd5e1; }
+  .f .tile-hero .hero { margin: 0 0 6px; }
+  .f .stat { font-size: 36px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+  .f .stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  /* G: Retro Varsity. Burgundy + craft gold, Barlow Condensed / Barlow, varsity stripes. */
+  .g {
+    --bg: #fdf6ec; --fg: #450a0a; --card: #fffdf8; --field: #f8efe0; --muted: #6b3a2e; --line: #e8d5bd;
+    --primary: #7c2d12; --on-primary: #ffffff; --cta: #7c2d12; --on-cta: #ffffff;
+    --display: "Barlow Condensed", Impact, sans-serif; --body: "Barlow", system-ui, sans-serif; --btn-font: "Barlow Condensed", sans-serif;
+    --display-track: 0.04em; --display-case: uppercase; --name-size: 24px; --hero-size: 46px; --h3-size: 22px; --btn-size: 20px;
+    --r: 6px; --r-card: 10px; --r-outer: 12px; --card-border: 2px solid #7c2d12; --shadow: none; --btn-border: 0; --btn-shadow: inset 0 -4px 0 #a16207;
+    --ok: #166534; --ok-soft: #dcfce7; --pend: #1e40af; --pend-soft: #dbeafe; --warn: #854d0e; --warn-soft: #fef3c7;
+    --crit: #b91c1c; --crit-soft: #fee2e2; --info: #1e40af; --info-soft: #eff6ff;
+  }
+  .g .opt-stripe { height: 10px; margin: -20px -20px 16px; border-radius: 12px 12px 0 0; background: repeating-linear-gradient(90deg, #7c2d12 0 40px, #a16207 40px 52px, #7c2d12 52px 64px); }
+  .g .logo { border: 3px double #a16207; background: #7c2d12; color: #fdf6ec; border-radius: 50%; }
+  .g .step { border-radius: 50%; background: #a16207; color: #ffffff; }
+  .g .card h3 { border-bottom: 2px solid #a16207; padding-bottom: 6px; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Nunito+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+</head>
+<body>
+<div class="intro">
+  <h1>Three design directions for the Wattlebrook demo</h1>
+  <p>Same screens in each: the hero line, the membership switch, what the member sees, alerts and signup records. Generated with ui-ux-pro-max.</p>
+</div>
+
+<div class="grid">
+  <!-- Option B -->
+  <section>
+    <p class="label">B. Premium Studio <span>· calm, high-end, light</span></p>
+    <div class="opt b">
+      <div class="head"><span class="logo">W</span><div><div class="name">Wattlebrook Fitness</div><div class="sub">Online signup · recovery demo</div></div></div>
+      <h2 class="hero">A gym signup that survives a system outage</h2>
+      <p class="lede">Take the membership system down, sign up, and watch it recover on its own.</p>
+      <div class="card">
+        <h3><span class="step">1</span> Membership system</h3>
+        <div class="modes"><span class="mode">Up</span><span class="mode on">Down</span><span class="mode">Flaky</span></div>
+        <span class="btn">Join and pay $18.00</span>
+      </div>
+      <div class="card">
+        <h3><span class="step">3</span> What the member sees</h3>
+        <div class="member ok-member"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>You're in, Ava!</strong>Your payment went through. Use this temporary pass to start training today:<br><span class="pass">WB-5045</span></div>
+      </div>
+      <div class="card">
+        <h3>Alerts</h3>
+        <div class="alert crit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg><div><b>Critical:</b> <span>Ava has paid but is still pending after 2 attempts.</span></div></div>
+        <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>Warning:</b> <span>Membership system didn't respond. Payment is safe.</span></div></div>
+        <div class="alert info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div><b>Info:</b> <span>Recovered automatically after 3 attempts.</span></div></div>
+      </div>
+      <div class="card">
+        <h3>Our signup records</h3>
+        <div class="row"><div>Ava Chen<small>pay_sim_bac9540c</small></div><span class="badge b-pend">Pending</span></div>
+        <div class="row"><div>Sam Taylor<small>pay_sim_86c01cc1</small></div><span class="badge b-ok">Complete</span></div>
+        <p style="margin-top:10px"><span class="dup">3 members · 0 duplicates</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Option C -->
+  <section>
+    <p class="label">C. Ops Console <span>· technical, monitoring, dark</span></p>
+    <div class="opt c">
+      <div class="head"><span class="logo">WB</span><div><div class="name">wattlebrook/signup</div><div class="sub">Online signup · recovery demo</div></div></div>
+      <h2 class="hero">A gym signup that survives a system outage</h2>
+      <p class="lede">Take the membership system down, sign up, and watch it recover on its own.</p>
+      <div class="card">
+        <h3><span class="step">1</span> membership_system</h3>
+        <div class="modes"><span class="mode">UP</span><span class="mode on">DOWN</span><span class="mode">FLAKY</span></div>
+        <span class="btn">join --pay $18.00</span>
+      </div>
+      <div class="card">
+        <h3><span class="step">3</span> member_view</h3>
+        <div class="member ok-member"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>You're in, Ava!</strong>Your payment went through. Use this temporary pass to start training today:<br><span class="pass">WB-5045</span></div>
+      </div>
+      <div class="card">
+        <h3>alerts</h3>
+        <div class="alert crit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg><div><b>Critical:</b> <span>Ava has paid but is still pending after 2 attempts.</span></div></div>
+        <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>Warning:</b> <span>Membership system didn't respond. Payment is safe.</span></div></div>
+        <div class="alert info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div><b>Info:</b> <span>Recovered automatically after 3 attempts.</span></div></div>
+      </div>
+      <div class="card">
+        <h3>signup_records</h3>
+        <div class="row"><div>Ava Chen<small>pay_sim_bac9540c</small></div><span class="badge b-pend">PENDING</span></div>
+        <div class="row"><div>Sam Taylor<small>pay_sim_86c01cc1</small></div><span class="badge b-ok">COMPLETE</span></div>
+        <p style="margin-top:10px"><span class="dup">3 members · 0 duplicates</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Option D -->
+  <section>
+    <p class="label">D. Bold Brutalist <span>· loud, raw, gym poster</span></p>
+    <div class="opt d">
+      <div class="head"><span class="logo">WB</span><div><div class="name">Wattlebrook Fitness</div><div class="sub">Online signup · recovery demo</div></div></div>
+      <h2 class="hero">A gym signup that survives a system outage</h2>
+      <p class="lede">Take the membership system down, sign up, and watch it recover on its own.</p>
+      <div class="card">
+        <h3><span class="step">1</span> Membership system</h3>
+        <div class="modes"><span class="mode">Up</span><span class="mode on">Down</span><span class="mode">Flaky</span></div>
+        <span class="btn">Join and pay $18.00</span>
+      </div>
+      <div class="card">
+        <h3><span class="step">3</span> What the member sees</h3>
+        <div class="member ok-member"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>You're in, Ava!</strong>Your payment went through. Use this temporary pass to start training today:<br><span class="pass">WB-5045</span></div>
+      </div>
+      <div class="card">
+        <h3>Alerts</h3>
+        <div class="alert crit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg><div><b>Critical:</b> <span>Ava has paid but is still pending after 2 attempts.</span></div></div>
+        <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>Warning:</b> <span>Membership system didn't respond. Payment is safe.</span></div></div>
+        <div class="alert info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div><b>Info:</b> <span>Recovered automatically after 3 attempts.</span></div></div>
+      </div>
+      <div class="card">
+        <h3>Our signup records</h3>
+        <div class="row"><div>Ava Chen<small>pay_sim_bac9540c</small></div><span class="badge b-pend">Pending</span></div>
+        <div class="row"><div>Sam Taylor<small>pay_sim_86c01cc1</small></div><span class="badge b-ok">Complete</span></div>
+        <p style="margin-top:10px"><span class="dup">3 members · 0 duplicates</span></p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<h2 class="round">Round 2</h2>
+<div class="grid">
+  <!-- Option E -->
+  <section>
+    <p class="label">E. Friendly Wellness <span>· soft, rounded, welcoming</span></p>
+    <div class="opt e">
+      <div class="head"><span class="logo">W</span><div><div class="name">Wattlebrook Fitness</div><div class="sub">Online signup · recovery demo</div></div></div>
+      <h2 class="hero">A gym signup that survives a system outage</h2>
+      <p class="lede">Take the membership system down, sign up, and watch it recover on its own.</p>
+      <div class="card">
+        <h3><span class="step">1</span> Membership system</h3>
+        <div class="modes"><span class="mode">Up</span><span class="mode on">Down</span><span class="mode">Flaky</span></div>
+        <span class="btn">Join and pay $18.00</span>
+      </div>
+      <div class="card">
+        <h3><span class="step">3</span> What the member sees</h3>
+        <div class="member ok-member"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>You're in, Ava!</strong>Your payment went through. Use this temporary pass to start training today:<br><span class="pass">WB-5045</span></div>
+      </div>
+      <div class="card">
+        <h3>Alerts</h3>
+        <div class="alert crit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg><div><b>Critical:</b> <span>Ava has paid but is still pending after 2 attempts.</span></div></div>
+        <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>Warning:</b> <span>Membership system didn't respond. Payment is safe.</span></div></div>
+        <div class="alert info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div><b>Info:</b> <span>Recovered automatically after 3 attempts.</span></div></div>
+      </div>
+      <div class="card">
+        <h3>Our signup records</h3>
+        <div class="row"><div>Ava Chen<small>pay_sim_bac9540c</small></div><span class="badge b-pend">Pending</span></div>
+        <div class="row"><div>Sam Taylor<small>pay_sim_86c01cc1</small></div><span class="badge b-ok">Complete</span></div>
+        <p style="margin-top:10px"><span class="dup">3 members · 0 duplicates</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Option F -->
+  <section>
+    <p class="label">F. Bento Grid <span>· modern tiles, product-like</span></p>
+    <div class="opt f">
+      <div class="head"><span class="logo">W</span><div><div class="name">Wattlebrook Fitness</div><div class="sub">Online signup · recovery demo</div></div></div>
+      <div class="bento">
+        <div class="card span2 tile-hero">
+          <h2 class="hero">A gym signup that survives a system outage</h2>
+          <p class="lede">Take the membership system down, sign up, and watch it recover on its own.</p>
+        </div>
+        <div class="card"><div class="stat">3</div><div class="stat-label">members created</div></div>
+        <div class="card"><div class="stat" style="color: var(--ok)">0</div><div class="stat-label">duplicates</div></div>
+        <div class="card span2">
+          <h3><span class="step">1</span> Membership system</h3>
+          <div class="modes"><span class="mode">Up</span><span class="mode on">Down</span><span class="mode">Flaky</span></div>
+          <span class="btn">Join and pay $18.00</span>
+        </div>
+        <div class="card span2">
+          <h3><span class="step">3</span> What the member sees</h3>
+          <div class="member ok-member"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>You're in, Ava!</strong>Your payment went through. Use this temporary pass to start training today:<br><span class="pass">WB-5045</span></div>
+        </div>
+        <div class="card span2">
+          <h3>Alerts</h3>
+          <div class="alert crit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg><div><b>Critical:</b> <span>Ava has paid but is still pending after 2 attempts.</span></div></div>
+          <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>Warning:</b> <span>Membership system didn't respond. Payment is safe.</span></div></div>
+          <div class="alert info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div><b>Info:</b> <span>Recovered automatically after 3 attempts.</span></div></div>
+        </div>
+        <div class="card span2">
+          <h3>Our signup records</h3>
+          <div class="row"><div>Ava Chen<small>pay_sim_bac9540c</small></div><span class="badge b-pend">Pending</span></div>
+          <div class="row"><div>Sam Taylor<small>pay_sim_86c01cc1</small></div><span class="badge b-ok">Complete</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Option G -->
+  <section>
+    <p class="label">G. Retro Varsity <span>· classic sports club, warm</span></p>
+    <div class="opt g">
+      <div class="opt-stripe" aria-hidden="true"></div>
+      <div class="head"><span class="logo">W</span><div><div class="name">Wattlebrook Fitness</div><div class="sub">Est. 2026 · online signup demo</div></div></div>
+      <h2 class="hero">A gym signup that survives a system outage</h2>
+      <p class="lede">Take the membership system down, sign up, and watch it recover on its own.</p>
+      <div class="card">
+        <h3><span class="step">1</span> Membership system</h3>
+        <div class="modes"><span class="mode">Up</span><span class="mode on">Down</span><span class="mode">Flaky</span></div>
+        <span class="btn">Join and pay $18.00</span>
+      </div>
+      <div class="card">
+        <h3><span class="step">3</span> What the member sees</h3>
+        <div class="member ok-member"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>You're in, Ava!</strong>Your payment went through. Use this temporary pass to start training today:<br><span class="pass">WB-5045</span></div>
+      </div>
+      <div class="card">
+        <h3>Alerts</h3>
+        <div class="alert crit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg><div><b>Critical:</b> <span>Ava has paid but is still pending after 2 attempts.</span></div></div>
+        <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>Warning:</b> <span>Membership system didn't respond. Payment is safe.</span></div></div>
+        <div class="alert info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div><b>Info:</b> <span>Recovered automatically after 3 attempts.</span></div></div>
+      </div>
+      <div class="card">
+        <h3>Our signup records</h3>
+        <div class="row"><div>Ava Chen<small>pay_sim_bac9540c</small></div><span class="badge b-pend">Pending</span></div>
+        <div class="row"><div>Sam Taylor<small>pay_sim_86c01cc1</small></div><span class="badge b-ok">Complete</span></div>
+        <p style="margin-top:10px"><span class="dup">3 members · 0 duplicates</span></p>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

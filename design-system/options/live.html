@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" class="h">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wattlebrook theme preview</title>
+<script>
+  // ?t=h | i | j picks the design direction.
+  var t = new URLSearchParams(location.search).get("t");
+  if (t === "h" || t === "i" || t === "j") document.documentElement.className = t;
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Open+Sans:wght@400;600;700&family=Libre+Bodoni:wght@600;700&family=Public+Sans:wght@400;600;700&family=Lora:wght@600;700&family=Raleway:wght@400;500;600;700&display=swap">
+<style>
+  /* Three ui-ux-pro-max design directions. Same content and layout rules in each. */
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: var(--body); background: var(--page-bg); color: var(--fg); font-size: 16px; line-height: 1.5; min-height: 100vh; }
+  a, button { cursor: pointer; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+
+  header { background: var(--header-bg); border-bottom: 1px solid var(--line); backdrop-filter: var(--blur); }
+  header .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 14px; padding-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 40px; height: 40px; border-radius: var(--r-logo); background: var(--primary); color: var(--on-primary); display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 18px; }
+  .brand b { display: block; font-family: var(--display); font-size: 21px; line-height: 1.1; letter-spacing: var(--track); }
+  .brand small, .session { font-size: 14px; color: var(--muted); }
+
+  .try { margin: 20px 0; padding: 14px 18px; border-radius: var(--r-card); background: var(--card); border: var(--card-border); border-left: 4px solid var(--accent-line); box-shadow: var(--shadow); backdrop-filter: var(--blur); font-size: 15px; }
+  .try strong:first-child { color: var(--accent-text); }
+
+  .layout { display: grid; gap: 18px; padding-bottom: 40px; }
+  @media (min-width: 900px) { .layout { grid-template-columns: 5fr 7fr; align-items: start; } }
+  .col { display: grid; gap: 18px; min-width: 0; }
+
+  .card { background: var(--card); border: var(--card-border); border-radius: var(--r-card); padding: 20px; box-shadow: var(--shadow); backdrop-filter: var(--blur); min-width: 0; }
+  .card h2 { font-family: var(--display); font-size: var(--h2); line-height: 1.15; letter-spacing: var(--track); display: flex; align-items: center; gap: 10px; }
+  .card > p.sub { color: var(--muted); font-size: 14px; margin: 4px 0 14px; }
+  .num { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: var(--r-logo); background: var(--primary); color: var(--on-primary); font-family: var(--body); font-size: 15px; font-weight: 700; flex-shrink: 0; }
+
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .modes button { min-height: 52px; border-radius: var(--r); border: 2px solid var(--line); background: var(--field); color: var(--muted); font: 600 15px var(--body); transition: border-color 200ms, color 200ms; }
+  .modes button:hover { border-color: var(--muted); color: var(--fg); }
+  .modes button[aria-pressed="true"] { border-color: var(--crit); background: var(--crit-soft); color: var(--crit); }
+  .modes + p { margin-top: 10px; font-size: 15px; color: var(--muted); }
+
+  label.f { display: grid; gap: 6px; font-weight: 600; font-size: 15px; margin-bottom: 12px; }
+  input[type=text], input[type=email] { height: 48px; border-radius: var(--r); border: 1px solid var(--line); background: var(--field); color: var(--fg); padding: 0 12px; font: 16px var(--body); }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .plan { border: 2px solid var(--line); border-radius: var(--r); padding: 8px 10px; background: var(--field); font-size: 14px; color: var(--muted); }
+  .plan b { display: block; color: var(--fg); font-size: 15px; }
+  .plan.on { border-color: var(--primary); }
+  .cta { width: 100%; min-height: 52px; border: 0; border-radius: var(--r); background: var(--cta); color: var(--on-cta); font: 700 16px var(--body); letter-spacing: 0.01em; transition: filter 200ms; box-shadow: var(--cta-shadow); }
+  .cta:hover { filter: brightness(1.06); }
+
+  .member { border: 1px solid var(--ok); background: var(--ok-soft); border-radius: var(--r); padding: 14px; font-size: 15px; }
+  .member strong { display: flex; align-items: center; gap: 8px; color: var(--ok); font-family: var(--display); font-size: 20px; letter-spacing: var(--track); }
+  .pass { margin-top: 10px; background: var(--card-solid); border-radius: var(--r); padding: 8px 12px; }
+  .pass small { color: var(--muted); font-size: 13px; }
+  .pass div { font-family: var(--display); font-weight: 700; font-size: 30px; letter-spacing: 0.15em; }
+
+  .alert { display: flex; gap: 10px; align-items: flex-start; border: 1px solid; border-radius: var(--r); padding: 10px 12px; font-size: 15px; margin-top: 8px; }
+  .alert span { color: var(--fg); }
+  .alert time { margin-left: auto; font-size: 13px; white-space: nowrap; opacity: 0.9; }
+  .crit { color: var(--crit); background: var(--crit-soft); }
+  .warn { color: var(--warn); background: var(--warn-soft); }
+  .info { color: var(--info); background: var(--info-soft); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 6px 8px 6px 0; }
+  td { border-top: 1px solid var(--line); padding: 10px 8px 10px 0; vertical-align: top; }
+  td small { display: block; color: var(--muted); font-size: 12px; font-family: ui-monospace, monospace; }
+  .table-box { overflow-x: auto; position: relative; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; border-radius: var(--r); padding: 3px 8px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .b-pend { color: var(--pend); background: var(--pend-soft); }
+  .b-ok { color: var(--ok); background: var(--ok-soft); }
+  .replay { min-height: 44px; border-radius: var(--r); border: 1px solid var(--line); background: transparent; color: var(--fg); padding: 0 12px; font: 600 14px var(--body); white-space: nowrap; }
+  .dup { display: inline-flex; gap: 6px; align-items: center; color: var(--ok); background: var(--ok-soft); border-radius: var(--r); padding: 4px 10px; font-weight: 600; }
+  svg { width: 17px; height: 17px; flex-shrink: 0; margin-top: 2px; }
+
+  /* H. Glass Aurora: Glassmorphism, blue + orange CTA, Poppins / Open Sans. */
+  .h {
+    --page-bg: radial-gradient(circle at 15% 10%, #c7d7fe 0, transparent 40%), radial-gradient(circle at 85% 25%, #fed7aa 0, transparent 35%), radial-gradient(circle at 50% 90%, #bae6fd 0, transparent 45%), #f8fafc;
+    --fg: #1e293b; --muted: #475569; --line: rgb(148 163 184 / 0.45);
+    --card: rgb(255 255 255 / 0.62); --card-solid: #ffffff; --field: rgb(255 255 255 / 0.75); --header-bg: rgb(255 255 255 / 0.55);
+    --card-border: 1px solid rgb(255 255 255 / 0.8); --shadow: 0 8px 30px rgb(30 41 59 / 0.08); --blur: blur(16px) saturate(1.4);
+    --primary: #2563eb; --on-primary: #ffffff; --cta: #ea580c; --on-cta: #000000; --cta-shadow: 0 8px 20px rgb(234 88 12 / 0.28);
+    --accent-line: #2563eb; --accent-text: #1d4ed8;
+    --display: "Poppins", sans-serif; --body: "Open Sans", sans-serif; --track: -0.01em; --h2: 21px;
+    --r: 12px; --r-card: 20px; --r-logo: 12px;
+    --ok: #15803d; --ok-soft: rgb(220 252 231 / 0.85); --pend: #1d4ed8; --pend-soft: rgb(219 234 254 / 0.9);
+    --warn: #92400e; --warn-soft: rgb(254 243 199 / 0.85); --crit: #b91c1c; --crit-soft: rgb(254 226 226 / 0.85); --info: #1e40af; --info-soft: rgb(224 236 255 / 0.85);
+  }
+
+  /* I. Editorial: Swiss Modernism 2.0, black + pink, Libre Bodoni / Public Sans. */
+  .i {
+    --page-bg: #fafafa; --fg: #09090b; --muted: #52525b; --line: #e4e4e7;
+    --card: #ffffff; --card-solid: #ffffff; --field: #fafafa; --header-bg: #ffffff;
+    --card-border: 1px solid #e4e4e7; --shadow: none; --blur: none;
+    --primary: #18181b; --on-primary: #ffffff; --cta: #18181b; --on-cta: #ffffff; --cta-shadow: none;
+    --accent-line: #db2777; --accent-text: #be185d;
+    --display: "Libre Bodoni", Georgia, serif; --body: "Public Sans", sans-serif; --track: -0.01em; --h2: 25px;
+    --r: 2px; --r-card: 2px; --r-logo: 50%;
+    --ok: #15803d; --ok-soft: #f0fdf4; --pend: #1d4ed8; --pend-soft: #eff6ff;
+    --warn: #92400e; --warn-soft: #fffbeb; --crit: #b91c1c; --crit-soft: #fef2f2; --info: #1e40af; --info-soft: #eff6ff;
+  }
+  .i .card { border-top: 3px solid #09090b; }
+  .i .card h2 { border-bottom: 1px solid #e4e4e7; padding-bottom: 8px; }
+  .i .num { background: transparent; color: #be185d; border: 1px solid #db2777; font-family: "Libre Bodoni", serif; }
+  .i .cta { text-transform: uppercase; letter-spacing: 0.12em; font-size: 14px; }
+
+  /* J. Organic Outdoors: forest green on mint, Lora / Raleway. */
+  .j {
+    --page-bg: #f0fdf4; --fg: #14532d; --muted: #3f6212; --line: #bbf7d0;
+    --card: #ffffff; --card-solid: #f7fef9; --field: #f7fef9; --header-bg: #ffffff;
+    --card-border: 1px solid #bbf7d0; --shadow: 0 2px 0 #dcfce7; --blur: none;
+    --primary: #15803d; --on-primary: #ffffff; --cta: #15803d; --on-cta: #ffffff; --cta-shadow: none;
+    --accent-line: #15803d; --accent-text: #15803d;
+    --display: "Lora", Georgia, serif; --body: "Raleway", sans-serif; --track: 0; --h2: 23px;
+    --r: 12px; --r-card: 18px; --r-logo: 50% 50% 50% 8px;
+    --ok: #166534; --ok-soft: #dcfce7; --pend: #1e40af; --pend-soft: #e0ecff;
+    --warn: #854d0e; --warn-soft: #fef9c3; --crit: #9f1239; --crit-soft: #ffe4e6; --info: #1e40af; --info-soft: #e0ecff;
+  }
+  .j .member { border-color: #15803d; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><span class="logo">W</span><div><b>Wattlebrook Fitness</b><small>Online signup · recovery demo</small></div></div>
+    <span class="session">Private session · resets in 24 h · updates live</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="try"><strong>Try it:</strong> take the membership system <strong>Down</strong>, join below, and watch the signup wait safely. Switch it back <strong>Up</strong> and it recovers on its own at its next try.</p>
+
+  <div class="layout">
+    <div class="col">
+      <section class="card">
+        <h2><span class="num">1</span>Membership system</h2>
+        <p class="sub">The gym's membership software. Switch it to see what happens.</p>
+        <div class="modes"><button aria-pressed="false">Up</button><button aria-pressed="true">Down</button><button aria-pressed="false">Flaky</button></div>
+        <p><b style="color:var(--fg)">Down:</b> refuses every request, like an outage. Signups wait safely and retry.</p>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">2</span>Join Wattlebrook</h2>
+        <p class="sub">Payment is simulated, exactly like a Stripe webhook.</p>
+        <label class="f">Name<input type="text" value="Mia Lee"></label>
+        <label class="f">Email<input type="email" value="mia@example.com"></label>
+        <div class="plans"><div class="plan"><b>Casual</b>$25/week</div><div class="plan on"><b>Standard</b>$18/week</div><div class="plan"><b>Annual</b>$15/week</div></div>
+        <button class="cta">Join and pay $18.00 (test)</button>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">3</span>What the member sees</h2>
+        <p class="sub">The member never sees an error. Only the team does.</p>
+        <div class="member">
+          <strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>You're in, Mia Lee!</strong>
+          <p>Your payment went through. Use your temporary pass to start training today while we finish preparing your membership card.</p>
+          <div class="pass"><small>Temporary pass · show it at the front desk</small><div>WB-4029</div></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <h2>Alerts</h2>
+        <p class="sub">Warnings and critical alerts also go to the team's Slack through n8n.</p>
+        <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>Warning:</b> <span>Membership system didn't respond for Mia Lee's signup. The payment is safe and it will retry.</span></div><time>5s ago</time></div>
+        <div class="alert crit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><div><b>Critical:</b> <span>Ava Chen has paid but is still pending after 2 attempts.</span></div><time>11 min ago</time></div>
+        <div class="alert info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div><b>Info:</b> <span>Recovered: Ava Chen's membership was created after 3 attempts.</span></div><time>8 min ago</time></div>
+      </section>
+
+      <section class="card">
+        <h2>Our signup records</h2>
+        <p class="sub">Saved before the membership system is called. One per payment.</p>
+        <div class="table-box"><table>
+          <thead><tr><th>Member</th><th>Status</th><th>Tries</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Actions</span></th></tr></thead>
+          <tbody>
+            <tr><td>Mia Lee<small>pay_sim_2275ffc1</small></td><td><span class="badge b-pend">Pending</span></td><td>1<small>next in 55s</small></td><td><button class="replay">Replay webhook</button></td></tr>
+            <tr><td>Ava Chen<small>pay_sim_bac9540c</small></td><td><span class="badge b-ok">Complete</span></td><td>3<small>done</small></td><td><button class="replay">Replay webhook</button></td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="card">
+        <h2>Membership system records</h2>
+        <p class="sub">What the membership software holds. We prevent duplicates.</p>
+        <span class="dup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>3 members · 0 duplicates</span>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

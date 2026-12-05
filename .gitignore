@@ -1,0 +1,27 @@
+# Secrets (keep .env.example committed)
+.env
+.env.*
+!.env.example
+
+# Dependencies and builds
+node_modules/
+.next/
+out/
+build/
+.vercel/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Next.js and TypeScript
+next-env.d.ts
+*.tsbuildinfo
+/coverage
+
+# Supabase CLI working files
+supabase/.temp/
+supabase/.branches/
+
+

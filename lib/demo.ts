@@ -1,0 +1,92 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import type { GymSupabaseClient, MembershipMode } from "@/lib/signup/types";
+
+// The visitor's side: their private demo session and what they can see in it.
+// Everything here runs as the visitor, so row-level security limits it to
+// their own session's rows.
+
+export type DemoSession = { id: string; expiresAt: Date; membershipMode: MembershipMode };
+
+export function demoArea(supabase: GymSupabaseClient) {
+  const db = supabase.schema("gym");
+
+  async function signInAnonymously() {
+    await supabase.auth.signOut({ scope: "local" });
+    // Tagged so the cleanup job only ever removes this app's users from the shared project.
+    const { error } = await supabase.auth.signInAnonymously({ options: { data: { app: "gym-signup" } } });
+    if (error) throw error;
+  }
+
+  return {
+    /** "Open the demo": an anonymous session plus a private demo session, within the daily limit. */
+    async open(visitor: { ip: string; salt: string; dailyLimit: number }): Promise<DemoSession | "limit_reached"> {
+      const { data: user } = await supabase.auth.getUser();
+      if (!user.user) await signInAnonymously();
+
+      const args = {
+        ip_hash: createHash("sha256").update(`${visitor.salt}:${visitor.ip}`).digest("hex"),
+        daily_limit: visitor.dailyLimit,
+      };
+      let { data, error } = await db.rpc("open_sandbox", args);
+      if (error?.message === "sandbox_expired") {
+        await signInAnonymously();
+        ({ data, error } = await db.rpc("open_sandbox", args));
+      }
+      if (error?.message === "sandbox_limit_reached") return "limit_reached";
+      if (error || !data) throw new Error(`open_sandbox: ${error?.message ?? "no row"}`);
+      return toSession(data);
+    },
+
+    /** The visitor's live demo session, or null. */
+    async current(): Promise<DemoSession | null> {
+      const { data: claims } = await supabase.auth.getClaims();
+      const userId = claims?.claims.sub;
+      if (!userId) return null;
+      const { data, error } = await db
+        .from("sandboxes")
+        .select("id, expires_at, membership_mode")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (error) throw new Error(`sandboxes: ${error.message}`);
+      if (!data || new Date(data.expires_at) <= new Date()) return null;
+      return toSession(data);
+    },
+
+    async setMembershipMode(mode: MembershipMode) {
+      const { error } = await db.rpc("set_membership_mode", { mode });
+      if (error) throw new Error(`set_membership_mode: ${error.message}`);
+    },
+
+    /** Everything the demo page shows, newest first. */
+    async snapshot() {
+      const [signups, events, alerts, members] = await Promise.all([
+        db.from("signups").select("*").order("created_at", { ascending: false }).limit(25),
+        db.from("events").select("*").order("id", { ascending: false }).limit(60),
+        db.from("alerts").select("*").order("id", { ascending: false }).limit(30),
+        db.from("membership_members").select("*").order("created_at", { ascending: false }).limit(50),
+      ]);
+      for (const result of [signups, events, alerts, members]) {
+        if (result.error) throw new Error(result.error.message);
+      }
+      return {
+        /** When this was read, so "2 min ago" and "in 45s" are worked out from one moment. */
+        readAt: Date.now(),
+        signups: signups.data ?? [],
+        events: events.data ?? [],
+        alerts: alerts.data ?? [],
+        members: members.data ?? [],
+      };
+    },
+
+    async signup(id: string) {
+      const { data, error } = await db.from("signups").select("*").eq("id", id).maybeSingle();
+      if (error) throw new Error(`signups: ${error.message}`);
+      return data;
+    },
+  };
+}
+
+function toSession(row: { id: string; expires_at: string; membership_mode: string }): DemoSession {
+  return { id: row.id, expiresAt: new Date(row.expires_at), membershipMode: row.membership_mode as MembershipMode };
+}
