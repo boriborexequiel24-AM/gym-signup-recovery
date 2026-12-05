@@ -1,0 +1,292 @@
+/*
+ * The homepage's own motion, on top of the kit (system.css, motion.css, layout.css).
+ * Four pieces, each drawn from a component on 21st.dev and rebuilt here in plain CSS and a
+ * little script (home.js), in the page's olive-on-bone look:
+ *   1. .hx       the hero photograph opens from a framed card to the full screen as you scroll
+ *                (after "Scroll media expansion hero", @arunachalam, MIT)
+ *   2. .ticker   two rows of words running in opposite directions, faster while you scroll
+ *                (after "Scroll Velocity Text", @cnippet-dev, MIT)
+ *   3. .scatter  the club photos scattered around the words, each drifting at its own speed
+ *                (after "Scattered About", @sajad, MIT)
+ *   4. .seg and .hx-price   a week / fortnight switch whose prices roll digit by digit
+ *                (after "Toggle Pricing Cards", @diarmuradi, and "Number Flow", @barvian, MIT)
+ * Scroll-linked parts use CSS scroll-driven animations where the browser has them; elsewhere,
+ * and with reduced motion, every piece stands still in its finished layout.
+ */
+
+:root {
+  --hx-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --hx-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ------------------------------------------------------------------ 1. the hero */
+
+main > .section--hero.hx {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  display: block;
+}
+.hx__stage {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: clip;
+}
+/* The photograph covers the stage and is clipped to the frame's box (home.js measures it into
+   --ct/--cr/--cb/--cl; the fallbacks are close enough without script). Scrolling opens the clip. */
+.hx__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  clip-path: inset(var(--ct, 34%) var(--cr, 6%) var(--cb, 22%) var(--cl, 6%));
+}
+.hx__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+.hx__inner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  row-gap: var(--s-5);
+  padding-top: calc(var(--nav) + var(--s-6));
+  padding-bottom: calc(var(--s-6) + var(--bar, 0px));
+  pointer-events: none;
+}
+.hx__inner :is(a, button) { pointer-events: auto; }
+.hx__title {
+  margin: 0;
+  display: grid;
+  font-size: clamp(40px, min(6.4vw, 9.5svh), 104px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  max-width: none;
+}
+.hx__line { display: block; }
+.hx__line--b { justify-self: end; text-align: right; }
+.hx__frame { min-height: 0; }
+.hx__foot {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: end;
+}
+.hx__lead { grid-column: 1 / span 6; margin: 0; max-width: 40ch; font-size: var(--t-lead); line-height: 1.5; }
+.hx__foot .btn-row { grid-column: 7 / -1; justify-self: end; margin: 0; }
+.hx__foot .btn { height: 48px; }
+
+@media (max-width: 639px) {
+  .hx__stage { min-height: 600px; }
+  .hx__inner { row-gap: var(--s-4); padding-top: calc(var(--nav) + var(--s-5)); padding-bottom: calc(var(--s-5) + var(--bar, 0px)); }
+  .hx__title { font-size: clamp(38px, 11vw, 52px); line-height: 1.04; }
+  .hx__line--b { justify-self: start; text-align: left; }
+  .hx__foot { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--s-4); }
+  .hx__lead { grid-column: 1; font-size: 18px; }
+  .hx__foot .btn-row { grid-column: 1; justify-self: start; }
+}
+
+/* On load: the two lines rise in, then the lead and the button (once). */
+@keyframes hx-in {
+  from { opacity: 0; translate: 0 0.35em; }
+}
+.hx__in { display: inline-block; animation: hx-in 760ms var(--hx-ease-out) both; }
+.hx__line--b .hx__in { animation-delay: 90ms; }
+.hx__foot > * { animation: hx-in 700ms var(--hx-ease-out) 220ms both; }
+
+/* The scroll: the section is a track 2.3 screens long; the stage holds still while the photograph
+   opens to the edges, the headline parts left and right, and the lead and button fade away. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main > .section--hero.hx { height: 230vh; height: 230svh; }
+    .hx__stage { position: sticky; top: 0; }
+    .hx__media {
+      animation: hx-open linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+    .hx__media img {
+      animation: hx-zoom linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 130svh;
+    }
+    .hx__line--a {
+      animation: hx-part-left linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 75svh;
+    }
+    .hx__line--b {
+      animation: hx-part-right linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 75svh;
+    }
+    .hx__foot {
+      animation: hx-fade-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 35svh;
+    }
+  }
+}
+@keyframes hx-open { to { clip-path: inset(0 0 0 0); } }
+@keyframes hx-zoom { from { scale: 1.14; } to { scale: 1; } }
+@keyframes hx-part-left { to { translate: -55vw 0; opacity: 0; } }
+@keyframes hx-part-right { to { translate: 55vw 0; opacity: 0; } }
+@keyframes hx-fade-out { to { translate: 0 24px; opacity: 0; visibility: hidden; } }
+
+/* ------------------------------------------------------------------ 2. the ticker */
+
+.ticker {
+  position: relative;
+  z-index: 1;
+  overflow: clip;
+  padding-block: clamp(20px, 3vw, 40px);
+  background: var(--p-inv-bg);
+  color: var(--p-inv-ink);
+  font-family: var(--font-display);
+  font-size: clamp(36px, 6.2vw, 100px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  user-select: none;
+}
+.ticker__row { display: flex; white-space: nowrap; }
+.ticker__track { display: flex; flex: none; will-change: transform; }
+.ticker__group { display: flex; flex: none; align-items: center; }
+.ticker__group > span:not(.mark) { padding-inline: 0.06em; }
+.ticker .mark {
+  width: 0.36em;
+  height: 0.36em;
+  margin-inline: 0.42em;
+  background: currentColor;
+}
+.ticker__row--outline { color: transparent; -webkit-text-stroke: 1.5px var(--p-inv-ink); }
+.ticker__row--outline .mark { background: var(--p-inv-muted); }
+
+/* ------------------------------------------------------------------ 3. the scattered photos */
+
+#inside > .wrap { display: flex; flex-direction: column; }
+.scatter { position: relative; flex: 1 0 auto; min-height: 600px; display: grid; place-items: center; }
+.scatter__copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--s-4);
+  max-width: 30ch;
+  text-align: center;
+}
+.scatter__copy > * { margin: 0; }
+.scatter__copy h2 { text-wrap: balance; }
+.scatter__photos { list-style: none; margin: 0; padding: 0; }
+.scatter__p { margin: 0; overflow: hidden; }
+.scatter__p img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 500ms var(--hx-ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .scatter__p:hover img { scale: 1.03; }
+}
+
+@media (min-width: 900px) {
+  .scatter__p { position: absolute; }
+  .scatter__p--1 { left: 0; top: 0; width: 19%; aspect-ratio: 3 / 4; --drift: 70px; }
+  .scatter__p--2 { right: 0; top: 5%; width: 27%; aspect-ratio: 4 / 3; --drift: 120px; }
+  .scatter__p--3 { left: 6%; bottom: 0; width: 25%; aspect-ratio: 4 / 3; --drift: 40px; }
+  .scatter__p--4 { right: 9%; bottom: 0; width: 15%; aspect-ratio: 3 / 4; --drift: 150px; }
+  .scatter__p--5 { left: 40%; bottom: 2%; width: 19%; aspect-ratio: 16 / 9; --drift: 95px; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .scatter__p {
+        animation: sc-drift linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+    }
+  }
+}
+@keyframes sc-drift {
+  from { translate: 0 var(--drift, 60px); }
+  to { translate: 0 calc(var(--drift, 60px) * -1); }
+}
+/* Narrower screens: the words, then the photos as a strip you swipe. */
+@media (max-width: 899px) {
+  .scatter { display: grid; place-items: start; align-content: center; gap: var(--s-6); min-height: 0; }
+  .scatter__copy { justify-items: start; text-align: left; }
+  .scatter__photos {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gut) * -1);
+    padding-inline: var(--gut);
+    scroll-padding-inline: var(--gut);
+    width: calc(100% + var(--gut) * 2);
+  }
+  .scatter__photos::-webkit-scrollbar { display: none; }
+  .scatter__p { flex: 0 0 min(72%, 340px); aspect-ratio: 4 / 5; scroll-snap-align: start; }
+}
+
+/* ------------------------------------------------------------------ 4. week / fortnight prices */
+
+.seg {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 3px;
+  border: 1px solid var(--ink);
+  isolation: isolate;
+}
+.seg[hidden] { display: none; }
+.seg::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  background: var(--ink);
+  transition: translate 280ms var(--hx-ease-in-out);
+}
+.seg[data-period="fortnight"]::before { translate: 100% 0; }
+.seg button {
+  min-height: 40px;
+  padding-inline: var(--s-4);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 200ms ease, scale 120ms var(--hx-ease-out);
+}
+.seg button[aria-pressed="true"] { color: var(--bg); }
+.seg button:active { scale: 0.97; }
+
+.hx-price { display: inline-flex; align-items: baseline; line-height: 1.25; }
+.reel { display: inline-block; height: 1.25em; overflow: hidden; vertical-align: bottom; }
+.reel__col {
+  display: flex;
+  flex-direction: column;
+  translate: 0 calc(var(--n, 0) * -1.25em);
+  transition: translate 620ms var(--hx-ease-out);
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+.reel__col > span { display: block; height: 1.25em; text-align: center; }
+.swap { display: inline-block; transition: opacity 160ms ease; }
+.swap.is-out { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hx__in, .hx__foot > * { animation-name: hx-fade; }
+  .reel__col { transition: none; }
+  .seg::before { transition: none; }
+}
+@keyframes hx-fade { from { opacity: 0; } }

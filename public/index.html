@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="assets/ui/cards.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
 <link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/home/home.css">
 <style>
 :root {
   --p-bg: #ecebe7; --p-surface: #e1dfd9; --p-ink: #38450f; --p-muted: #5a6537;
@@ -51,18 +52,20 @@
   .strip { margin-top: var(--s-7); }
   .strip figure { margin: 0; aspect-ratio: 1; overflow: hidden; }
   .strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  /* the place: a wall of four squares from line to line, 2px apart */
-  .wall { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
-  .wall li { margin: 0; aspect-ratio: 3 / 4; overflow: hidden; }
   .head-side { display: grid; justify-items: start; gap: var(--s-2); }
   /* the head row's side line starts on the split line (the 6/6 line every split shares) */
   @media (min-width: 640px) {
     .section-head--split:has(> .head-side) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; }
   }
   .head-side > p { margin: 0; }
-  .wall img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .members-line { margin-top: var(--s-5); max-width: 28ch; }
-  @media (min-width: 1024px) and (max-width: 1279px) { .wall li { aspect-ratio: 9 / 16; } }
+  /* a small laptop: the visit card is half the page, so each day sits over its hours instead of
+     beside them, and neither breaks onto three lines */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    #visit .hours { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+    #visit .hours :is(dt, dd) { white-space: nowrap; }
+    #visit .hours dd + dt { margin-top: var(--s-3); }
+  }
   /* picture-develops: the FAQ's one photograph, as tall as the answers beside it */
   .develop { margin: 0; overflow: hidden; height: min(560px, var(--ly-fit, 560px)); }
   .develop > img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -71,8 +74,6 @@
   .ground-brand .mark { background: var(--ink); }
   /* a tablet keeps the desktop's columns, smaller */
   @media (max-width: 1023px) {
-    .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .wall li { aspect-ratio: 4 / 3; }
     .clubs { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-5); }
   }
   @media (min-width: 640px) and (max-width: 1023px) {
@@ -84,7 +85,6 @@
   }
   @media (max-width: 639px) {
     .strip > .span-3 { grid-column: auto / span 6; }
-    .wall li { aspect-ratio: 1; }
     .clubs-label, .members-line, .footer__brand { display: none; }
     .clubs { row-gap: 0; }
     #visit .section-head { margin-bottom: var(--s-5); }
@@ -144,21 +144,29 @@
 </header>
 
 <main id="top">
-  <section class="hero hero--place" data-enter aria-labelledby="hero-h">
-    <picture class="hero__bg" data-phone-fill>
-      <source media="(max-width: 639px)" srcset="assets/img/photo-f194715069-780x975.webp 780w" sizes="100vw">
-      <img src="assets/img/photo-f194715069.webp" srcset="assets/img/photo-f194715069-500.webp 500w, assets/img/photo-f194715069-960.webp 960w, assets/img/photo-f194715069-1280.webp 1280w, assets/img/photo-f194715069.webp 1920w" sizes="100vw" width="1920" height="1280" alt="Rows of weight machines and benches across a bright gym floor" fetchpriority="high" decoding="async" style="--ly-pos: 50% 60%" data-source="stand-in" data-subject="stand-in">
-    </picture>
-    <div class="wrap">
-      <div class="hero-text">
-        <div class="hero__text">
-          <h1 id="hero-h">24/7 gyms across New South Wales</h1>
-          <p class="hero__lead">Eight clubs from $16.95 a week. Join online and your door code arrives in minutes.</p>
+  <!-- the hero: the photograph opens from a framed card to the full screen as you scroll (home.css, 1) -->
+  <section class="section--hero hx" aria-labelledby="hero-h">
+    <div class="hx__stage">
+      <picture class="hx__media">
+        <source media="(max-width: 639px)" srcset="assets/img/photo-f194715069-780x975.webp 780w" sizes="100vw">
+        <img src="assets/img/photo-f194715069.webp" srcset="assets/img/photo-f194715069-500.webp 500w, assets/img/photo-f194715069-960.webp 960w, assets/img/photo-f194715069-1280.webp 1280w, assets/img/photo-f194715069.webp 1920w" sizes="100vw" width="1920" height="1280" alt="Rows of weight machines and benches across a bright gym floor" fetchpriority="high" decoding="async" data-source="stand-in" data-subject="stand-in">
+      </picture>
+      <div class="wrap hx__inner">
+        <h1 id="hero-h" class="hx__title"><span class="hx__line hx__line--a"><span class="hx__in">24/7 gyms</span></span> <span class="hx__line hx__line--b"><span class="hx__in">across New South Wales</span></span></h1>
+        <div class="hx__frame" aria-hidden="true"></div>
+        <div class="hx__foot">
+          <p class="hx__lead">Eight clubs from $16.95 a week. Join online and your door code arrives in minutes.</p>
           <div class="btn-row"><a class="btn btn--primary" href="/join">Join now<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
         </div>
       </div>
     </div>
   </section>
+
+  <!-- two rows of words, opposite ways, faster while you scroll (home.css, 2); the same facts are in the page below -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__row" data-dir="1"><div class="ticker__track"><div class="ticker__group"><span>Open 24/7</span><span class="mark" data-mark="leaf"></span><span>Eight clubs</span><span class="mark" data-mark="leaf"></span><span>No joining fee</span><span class="mark" data-mark="leaf"></span><span>From $16.95 a week</span><span class="mark" data-mark="leaf"></span></div></div></div>
+    <div class="ticker__row ticker__row--outline" data-dir="-1"><div class="ticker__track"><div class="ticker__group"><span>Parramatta</span><span class="mark" data-mark="leaf"></span><span>Newtown</span><span class="mark" data-mark="leaf"></span><span>Bondi Junction</span><span class="mark" data-mark="leaf"></span><span>Chatswood</span><span class="mark" data-mark="leaf"></span><span>Penrith</span><span class="mark" data-mark="leaf"></span><span>Wollongong</span><span class="mark" data-mark="leaf"></span><span>Gosford</span><span class="mark" data-mark="leaf"></span><span>Newcastle West</span><span class="mark" data-mark="leaf"></span></div></div></div>
+  </div>
 
   <section class="section" id="visit" data-place="visit" aria-labelledby="visit-h" style="--h: 1">
     <div class="wrap">
@@ -197,13 +205,16 @@
     <div class="wrap">
       <div class="section-head section-head--split">
         <div><h2 id="plans-h">Memberships for all eight clubs</h2></div>
-        <div class="head-side"><p>No joining fee on any plan.</p><a class="link" href="#faq">Read the FAQ</a></div>
+        <div class="head-side"><p>No joining fee on any plan.</p>
+          <!-- prices a week or a fortnight, each digit rolling (home.css, 4); shown once home.js has wired it -->
+          <div class="seg" role="group" aria-label="Show prices" data-period="week" hidden><button type="button" data-period="week" aria-pressed="true">A week</button><button type="button" data-period="fortnight" aria-pressed="false">A fortnight</button></div>
+          <a class="link" href="#faq">Read the FAQ</a></div>
       </div>
       <div class="grid plans">
         <div class="span-4">
           <p class="t-label">No lock-in</p>
           <ul class="rows">
-            <li><span class="rows__name">Weekly price</span><span class="rows__value" data-assumed>$23.95</span></li>
+            <li><span class="rows__name"><span class="swap" data-week="Weekly price" data-fortnight="Fortnightly price">Weekly price</span></span><span class="rows__value" data-assumed data-week="23.95" data-fortnight="47.90">$23.95</span></li>
             <li><span class="rows__name">Minimum term</span><span class="rows__value">None</span></li>
             <li><span class="rows__name">Notice to leave</span><span class="rows__value">14 days</span></li>
             <li><span class="rows__name">Bring a friend</span><span class="rows__value">No</span></li>
@@ -212,7 +223,7 @@
         <div class="span-4">
           <p class="t-label">6 months</p>
           <ul class="rows">
-            <li><span class="rows__name">Weekly price</span><span class="rows__value" data-assumed>$19.95</span></li>
+            <li><span class="rows__name"><span class="swap" data-week="Weekly price" data-fortnight="Fortnightly price">Weekly price</span></span><span class="rows__value" data-assumed data-week="19.95" data-fortnight="39.90">$19.95</span></li>
             <li><span class="rows__name">Minimum term</span><span class="rows__value">6 months</span></li>
             <li><span class="rows__name">Notice to leave</span><span class="rows__value">After the term</span></li>
             <li><span class="rows__name">Bring a friend</span><span class="rows__value">Once a month</span></li>
@@ -221,7 +232,7 @@
         <div class="span-4">
           <p class="t-label">12 months</p>
           <ul class="rows">
-            <li><span class="rows__name">Weekly price</span><span class="rows__value" data-assumed>$16.95</span></li>
+            <li><span class="rows__name"><span class="swap" data-week="Weekly price" data-fortnight="Fortnightly price">Weekly price</span></span><span class="rows__value" data-assumed data-week="16.95" data-fortnight="33.90">$16.95</span></li>
             <li><span class="rows__name">Minimum term</span><span class="rows__value">12 months</span></li>
             <li><span class="rows__name">Notice to leave</span><span class="rows__value">After the term</span></li>
             <li><span class="rows__name">Bring a friend</span><span class="rows__value">Any visit</span></li>
@@ -237,19 +248,23 @@
     </div>
   </section>
 
-  <section class="section" id="inside" aria-labelledby="inside-h" style="--h: 1">
+  <!-- the photos scattered around the words, each drifting at its own speed; a swipe strip on narrow screens (home.css, 3) -->
+  <section class="section" id="inside" aria-labelledby="inside-h" style="--h: 1; --hm: 1">
     <div class="wrap">
-      <div class="section-head section-head--split">
-        <div><h2 id="inside-h">Photos from inside the clubs</h2></div>
-        <div class="head-side"><p>Racks, free weights, bikes and a stretch room.</p><a class="link" href="#visit">Find your club</a></div>
+      <div class="scatter">
+        <div class="scatter__copy">
+          <h2 id="inside-h">Photos from inside the clubs</h2>
+          <p>Racks, free weights, bikes and a stretch room.</p>
+          <a class="link" href="#visit">Find your club</a>
+        </div>
+        <ul class="scatter__photos">
+          <li class="scatter__p scatter__p--1"><img src="assets/img/photo-f197293341-500.webp" srcset="assets/img/photo-f197293341-500.webp 500w, assets/img/photo-f197293341-960.webp 960w" sizes="(max-width: 899px) 72vw, 260px" width="500" height="749" alt="A person walking to the stretch room with a rolled mat on their back" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></li>
+          <li class="scatter__p scatter__p--2"><img src="assets/img/photo-f174898456-960.webp" srcset="assets/img/photo-f174898456-500.webp 500w, assets/img/photo-f174898456-960.webp 960w" sizes="(max-width: 899px) 72vw, 360px" width="960" height="636" alt="Exercise bikes lined up along tall windows" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></li>
+          <li class="scatter__p scatter__p--3"><img src="assets/img/photo-f193450156-960.webp" srcset="assets/img/photo-f193450156-500.webp 500w, assets/img/photo-f193450156-960.webp 960w" sizes="(max-width: 899px) 72vw, 330px" width="960" height="639" alt="Legs stretched out on a mat on the gym floor" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></li>
+          <li class="scatter__p scatter__p--4"><img src="assets/img/photo-f116757751-500.webp" srcset="assets/img/photo-f116757751-500.webp 500w, assets/img/photo-f116757751-960.webp 960w" sizes="(max-width: 899px) 72vw, 200px" width="500" height="749" alt="Hands unrolling an exercise mat" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></li>
+          <li class="scatter__p scatter__p--5"><img src="assets/img/photo-f52769646-960.webp" srcset="assets/img/photo-f52769646-500.webp 500w, assets/img/photo-f52769646-960.webp 960w" sizes="(max-width: 899px) 72vw, 260px" width="960" height="449" alt="A rowing machine on a gym floor" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></li>
+        </ul>
       </div>
-      <!-- the wall: four photographs 2px apart, line to line (sections.md, the place); the wall as a whole holds both lines -->
-      <ul class="wall">
-        <li><img src="assets/img/photo-f197293341-500.webp" srcset="assets/img/photo-f197293341-500.webp 500w, assets/img/photo-f197293341-960.webp 960w" sizes="(max-width: 639px) 50vw, 400px" width="500" height="749" alt="A person walking to the stretch room with a rolled mat on their back" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></li>
-        <li><img src="assets/img/photo-f116757751-500.webp" srcset="assets/img/photo-f116757751-500.webp 500w, assets/img/photo-f116757751-960.webp 960w" sizes="(max-width: 639px) 50vw, 400px" width="500" height="749" alt="Hands unrolling an exercise mat" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></li>
-        <li><img src="assets/img/photo-f193450156-960.webp" srcset="assets/img/photo-f193450156-500.webp 500w, assets/img/photo-f193450156-960.webp 960w" sizes="(max-width: 639px) 260px, 600px" width="960" height="639" alt="Legs stretched out on a mat on the gym floor" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></li>
-        <li><img src="assets/img/photo-f174898456-960.webp" srcset="assets/img/photo-f174898456-500.webp 500w, assets/img/photo-f174898456-960.webp 960w" sizes="(max-width: 639px) 260px, 600px" width="960" height="636" alt="Exercise bikes lined up along tall windows" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in"></li>
-      </ul>
     </div>
   </section>
 
@@ -304,5 +319,6 @@
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/home/home.js"></script>
 </body>
 </html>
