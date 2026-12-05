@@ -28,9 +28,11 @@ jobs:
 
       # The tests run against a real local Supabase (Postgres, auth, row-level
       # security, pg_cron) with this repo's migrations, never against production.
+      # A fixed version: "latest" asks GitHub's API for the newest release, which
+      # hits its rate limit on shared runners and fails the job.
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.5.0
 
       - name: Start local Supabase
         run: supabase start
