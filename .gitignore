@@ -35,3 +35,6 @@ deploy/*.local.*
 .vercel
 .env*
 !.env.example
+
+# Zeki's own notes (Loom script, email drafts): kept on this computer, never pushed
+private/
