@@ -137,3 +137,4 @@ branches. Every later phase goes through a branch and pull request.
 | 2026-12-05 | The Loom starts the unpaid checkout first and checks recovery after the replay | The database jobs run once a minute, so this order means nobody waits on screen |
 | 2026-12-05 | The follow-up is a short reply in the application email thread, opening "Hi there" | The subject stays AUTOMATION BUILDER, and no contact name is known |
 | 2026-12-05 | The Loom and email don't mention CI | The GitHub Actions workflow hasn't run on GitHub yet, so it can't be claimed |
+| 2026-12-05 | GitHub Actions turned on, the Supabase CLI pinned to 3.5.0 in CI, and a CI line added to the Loom | Actions was off for the account; "latest" hit GitHub's API rate limit; once CI passed it could be shown |
