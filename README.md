@@ -7,7 +7,7 @@ A working demo of an online gym signup that survives a membership system outage.
 - **It recovers on its own** once the membership system is back.
 - **The team knows straight away** that it happened, while the member never sees an error.
 
-**[Try the live demo]([LIVE_URL])**. The demo opens on the website of Wattlebrook Fitness, a fictional gym with 8 clubs in NSW. Press "Join now", take the membership system down yourself in the floating demo controls, sign up, and watch it wait, retry and recover on the staff dashboard (`/staff`). Every email the member would get shows in the demo controls' outbox.
+**[Try the live demo](https://gym-signup-recovery.vercel.app)**. The demo opens on the website of Wattlebrook Fitness, a fictional gym with 8 clubs in NSW. Press "Join now", take the membership system down yourself in the floating demo controls, sign up, and watch it wait, retry and recover on the staff dashboard (`/staff`). Every email the member would get shows in the demo controls' outbox.
 
 > Built by [Zeki](https://workwithzeki.vercel.app) as a working demo for a job application. Wattlebrook Fitness is fictional, payments run in Stripe test mode (no real money moves), and every visitor gets a private session that resets after 24 hours.
 
@@ -79,6 +79,7 @@ flowchart LR
 - Secrets live in environment variables and `gym.settings`, never in code.
 - Each visitor sees only their own session's data (row-level security, tested).
 - Visitors' IP addresses are only stored as salted hashes, for the daily demo limit.
+- The database's calls to n8n carry a shared secret, and the email workflow can only send to one fixed inbox.
 
 ## Tests
 
@@ -134,7 +135,8 @@ It prints a `whsec_...` signing secret: put it in `STRIPE_WEBHOOK_SECRET` and re
 | `app/staff/` | The staff dashboard: signups, checkouts, membership system health, alerts and the activity log |
 | `lib/staff.ts` | Reads the membership system's health from our own calls to it |
 | `lib/dev/` | Development only: worst-case fixtures and the data toggle behind them |
-| `n8n/signup-alerts.json` | The n8n workflow that posts alerts to Slack |
+| `n8n/` | The n8n workflows: alerts to Slack, and optional copies of the demo's emails to one inbox |
+| `deploy/` | How the live demo is set up: a check of the shared Supabase project and the step-by-step guide |
 | `tests/` | The tests |
 
 ## Built with

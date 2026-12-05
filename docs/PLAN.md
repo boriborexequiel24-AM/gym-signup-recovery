@@ -119,3 +119,16 @@ branches. Every later phase goes through a branch and pull request.
 | 2026-12-06 | Grids holding typed text get a real column template, and text wraps with `overflow-wrap: anywhere` | One long name or Stripe ID otherwise widened the whole page on a phone |
 | 2026-12-06 | Name and email wrap in full on the payment page instead of truncating | It's where the member checks what they typed |
 | 2026-12-06 | The activity log shows 12 steps, the rest behind "Show older steps" | 60 steps made the staff page several screens tall |
+| 2026-12-05 | Hosted SQL is run by hand in the Supabase SQL Editor, from files in `deploy/` | The Supabase connector can't reach the shared project, and there is no database password here |
+| 2026-12-05 | The migrations go to the hosted project as one transaction | A half-applied schema on a shared project is worse than none |
+| 2026-12-05 | A read-only check of the shared project runs before anonymous sign-ins are relied on | An anonymous visitor gets the `authenticated` role, so anything open to signed-in users elsewhere opens to anyone |
+| 2026-12-05 | The CRM demo's `crm` tables, listed by that check, are accepted | Every policy limits a visitor to their own sandbox, and its cleanup only deletes its own anonymous users |
+| 2026-12-05 | The database's calls to n8n carry a shared secret (`X-Webhook-Secret`) | Without it, anyone who learned a webhook address could post fake alerts to Slack |
+| 2026-12-05 | The email-copy workflow has its recipient fixed and ignores `to` in the call | Even a forged call can only reach Zeki's own inbox |
+| 2026-12-05 | Email copies stay off unless wanted; switching the n8n workflow on or off is the switch | An inactive webhook drops the call, and the demo still shows every email on screen |
+| 2026-12-05 | Alerts go to `#wattlebrook-alerts` through a new "Wattlebrook alerts" Slack app | Each demo has its own bot and channel, so one can be removed without touching the others |
+| 2026-12-05 | The alert workflow escapes `& < >` and caps the message at 600 characters | Alert text can include a name a visitor typed |
+| 2026-12-05 | Email copies go to the Gmail account the n8n credential already uses | Real sending only to Zeki, with no new Gmail setup |
+| 2026-12-05 | Repo `gym-signup-recovery`, public, `main` fast-forwarded to phase 6 and pushed with the phase branches | One clean history for reviewers, each phase still visible as a branch |
+| 2026-12-05 | Vercel project created and linked with the Vercel CLI; environment variables pasted by Zeki | Linking needs no secrets; the secrets are entered by their owner |
+| 2026-12-05 | The n8n workflow exports in the repo have no server address or IDs, and the recipient is `you@example.com` | The repo is public |

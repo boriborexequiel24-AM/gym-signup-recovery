@@ -122,10 +122,17 @@ node's recipient in place of `you@example.com`.
 
 ## 8. Vercel
 
-Import the GitHub repo `gym-signup-recovery` as a new Vercel project (framework
-Next.js, no other settings). Before the first deploy, paste the contents of
-`vercel-env.local.txt` into Environment Variables (Production). Each push to
-`main` then deploys.
+The project was created with the Vercel CLI from this folder:
+
+```
+vercel login
+vercel link --yes --project gym-signup-recovery
+```
+
+That detects Next.js and connects the GitHub repo, so each push to `main`
+deploys. Before the first deploy, paste the contents of `vercel-env.local.txt`
+into the project's Environment Variables (Production). The dashboard's "Import
+Git Repository" does the same job if the CLI isn't there.
 
 If the address Vercel gives is not `gym-signup-recovery.vercel.app`, change
 `app_url` in `gym.settings` and `APP_URL` in Vercel to match.
