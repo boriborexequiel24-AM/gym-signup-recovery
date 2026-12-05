@@ -28,3 +28,6 @@ supabase/.branches/
 
 # design skill working files (checks, screenshots, deal history)
 .taste-skill/
+
+# Hosted setup files with generated secrets (deploy/README.md)
+deploy/*.local.*

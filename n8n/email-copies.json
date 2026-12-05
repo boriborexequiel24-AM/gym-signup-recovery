@@ -1,0 +1,98 @@
+{
+  "name": "Wattlebrook | Email copies",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "wattlebrook-email-copies",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "5a1e0000-0000-4000-8000-000000000011",
+      "name": "Email from Supabase",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5a1e0000-0000-4000-8000-0000000000b1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Wattlebrook webhook secret"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// A copy of an email the demo showed in its on-screen outbox.\n// The recipient is fixed in the Gmail node: any address in the call is ignored.\nconst b = $input.first().json.body || {};\nif (b.source !== 'wattlebrook-signup-demo') return [];\n\nconst subject = '[Wattlebrook demo] ' + String(b.subject ?? '(no subject)').replace(/[\\r\\n]+/g, ' ').slice(0, 150);\nconst kind = String(b.kind ?? 'email').slice(0, 40);\nconst text = String(b.body ?? '').slice(0, 5000)\n  + `\\n\\n---\\nA copy of a \"${kind}\" email from the Wattlebrook signup demo. Visitors see it on screen in the demo.`;\nreturn [{ json: { subject, text } }];"
+      },
+      "id": "5a1e0000-0000-4000-8000-000000000012",
+      "name": "Build copy",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "you@example.com",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Wattlebrook Fitness (demo)"
+        }
+      },
+      "id": "5a1e0000-0000-4000-8000-000000000013",
+      "name": "Send copy",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        0
+      ],
+      "webhookId": "5a1e0000-0000-4000-8000-0000000000b2",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "boribor.exequiel24"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Email from Supabase": {
+      "main": [
+        [
+          {
+            "node": "Build copy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build copy": {
+      "main": [
+        [
+          {
+            "node": "Send copy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Australia/Sydney"
+  }
+}

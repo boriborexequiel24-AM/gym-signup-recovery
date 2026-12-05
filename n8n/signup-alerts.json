@@ -1,62 +1,97 @@
 {
-  "name": "Wattlebrook signup alerts to Slack",
+  "name": "Wattlebrook | Signup alerts",
   "nodes": [
     {
       "parameters": {
         "httpMethod": "POST",
         "path": "wattlebrook-signup-alerts",
+        "authentication": "headerAuth",
         "responseMode": "onReceived",
         "options": {}
       },
-      "id": "4f3b1d6e-1a2b-4c3d-9e8f-000000000001",
+      "id": "5a1e0000-0000-4000-8000-000000000001",
       "name": "Alert from Supabase",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [0, 0],
-      "webhookId": "wattlebrook-signup-alerts"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
-          "conditions": [
-            {
-              "id": "c1",
-              "leftValue": "={{ $json.body.source }}",
-              "rightValue": "wattlebrook-signup-demo",
-              "operator": { "type": "string", "operation": "equals" }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "id": "4f3b1d6e-1a2b-4c3d-9e8f-000000000002",
-      "name": "From the signup demo?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
-      "position": [220, 0]
-    },
-    {
-      "parameters": {
-        "select": "channel",
-        "channelId": { "__rl": true, "value": "#signup-alerts", "mode": "name" },
-        "text": "={{ $json.body.level === 'critical' ? ':rotating_light:' : ':warning:' }} *{{ $json.body.level.toUpperCase() }}* ({{ $json.body.kind }})\n{{ $json.body.message }}\nSignup: {{ $json.body.signup_id }}",
-        "otherOptions": {}
-      },
-      "id": "4f3b1d6e-1a2b-4c3d-9e8f-000000000003",
-      "name": "Post to #signup-alerts",
-      "type": "n8n-nodes-base.slack",
-      "typeVersion": 2.2,
-      "position": [440, -20],
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5a1e0000-0000-4000-8000-0000000000a1",
       "credentials": {
-        "slackApi": { "id": "REPLACE_WITH_YOUR_SLACK_CREDENTIAL", "name": "Slack" }
+        "httpHeaderAuth": {
+          "name": "Wattlebrook webhook secret"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Only warnings and critical alerts from the signup demo reach Slack.\nconst b = $input.first().json.body || {};\nif (b.source !== 'wattlebrook-signup-demo' || !['warning', 'critical'].includes(b.level)) return [];\n\n// Slack treats & < > as markup, and the message can include a name a visitor typed.\nconst clean = (s, max) => String(s ?? '').slice(0, max).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n\nconst head = b.level === 'critical' ? ':rotating_light: *Action needed*' : ':warning: *Warning*';\nconst text = `${head}\n${clean(b.message, 600)}\n_${clean(b.kind, 60)}_`;\nreturn [{ json: { text } }];"
+      },
+      "id": "5a1e0000-0000-4000-8000-000000000002",
+      "name": "Format alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://slack.com/api/chat.postMessage",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel: '#wattlebrook-alerts', text: $json.text, unfurl_links: false }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "5a1e0000-0000-4000-8000-000000000003",
+      "name": "Post to #wattlebrook-alerts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "slackApi": {
+          "name": "Wattlebrook Slack bot"
+        }
       }
     }
   ],
   "connections": {
-    "Alert from Supabase": { "main": [[{ "node": "From the signup demo?", "type": "main", "index": 0 }]] },
-    "From the signup demo?": { "main": [[{ "node": "Post to #signup-alerts", "type": "main", "index": 0 }], []] }
+    "Alert from Supabase": {
+      "main": [
+        [
+          {
+            "node": "Format alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format alert": {
+      "main": [
+        [
+          {
+            "node": "Post to #wattlebrook-alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Australia/Sydney"
+  }
 }
