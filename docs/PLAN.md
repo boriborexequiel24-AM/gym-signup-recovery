@@ -132,3 +132,8 @@ branches. Every later phase goes through a branch and pull request.
 | 2026-12-05 | Repo `gym-signup-recovery`, public, `main` fast-forwarded to phase 6 and pushed with the phase branches | One clean history for reviewers, each phase still visible as a branch |
 | 2026-12-05 | Vercel project created and linked with the Vercel CLI; environment variables pasted by Zeki | Linking needs no secrets; the secrets are entered by their owner |
 | 2026-12-05 | The n8n workflow exports in the repo have no server address or IDs, and the recipient is `you@example.com` | The repo is public |
+| 2026-12-05 | The Loom runs about 5 minutes: the live outage demo first, then how it was built and three things the agent got wrong | Their post asks for 5 to 10 minutes, including what the agent got wrong and how it was fixed |
+| 2026-12-05 | The three mistakes shown: the double reminder, the n8n calls without a secret, the Slack channel in the wrong workspace | All three really happened in this build, and each was caught by testing, review or checking |
+| 2026-12-05 | The Loom starts the unpaid checkout first and checks recovery after the replay | The database jobs run once a minute, so this order means nobody waits on screen |
+| 2026-12-05 | The follow-up is a short reply in the application email thread, opening "Hi there" | The subject stays AUTOMATION BUILDER, and no contact name is known |
+| 2026-12-05 | The Loom and email don't mention CI | The GitHub Actions workflow hasn't run on GitHub yet, so it can't be claimed |

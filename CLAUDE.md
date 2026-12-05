@@ -20,7 +20,7 @@ Plan agreed 2026-12-05. Full plan, decisions and phases in [docs/PLAN.md](docs/P
 | 4. Join flow, outbox, follow-up | Done 2026-12-05 on `phase-4/join-flow`: `/join` form, simulated payment page, welcome page, floating demo controls with outbox, 2-minute "finish joining" reminder in pg_cron, member emails, 32 tests pass. Checked in the browser at 1440, 800 and 375; real-phone check still to do. |
 | 5. Staff dashboard, stress test | Done 2026-12-06 on `phase-5/staff-dashboard`: `/staff` (signups, checkouts, health, alerts, log; `/demo` redirects), break-ui pass with worst-case fixtures and fixes, one reminder per person (new migration), 40 tests pass. Real-phone check still to do. |
 | 6. Deploy | Done 2026-12-05 on `phase-6/deploy` (fast-forwarded into `main`, pushed): `gym` schema on the shared Supabase project, n8n webhook secret (new migration), "Wattlebrook \| Signup alerts" (on) and "Wattlebrook \| Email copies" (off) workflows, `#wattlebrook-alerts` in Invoice Approvals, live at https://gym-signup-recovery.vercel.app. End-to-end test passed: signup, outage, Slack alert, recovery, reminder, `/staff`. |
-| 7. Loom script, follow-up email | Not started |
+| 7. Loom script, follow-up email | Written 2026-12-05 on `phase-7/loom`: `docs/loom-script.md` (about 5 minutes, with recording prep) and `docs/follow-up-email.md` (reply in the application thread, `[LOOM_LINK]` to fill in). Recording and sending are Zeki's. |
 
 ## How things work
 - One Next.js app. The gym website is the web developer's side: static HTML in `public/`
