@@ -31,3 +31,7 @@ supabase/.branches/
 
 # Hosted setup files with generated secrets (deploy/README.md)
 deploy/*.local.*
+
+.vercel
+.env*
+!.env.example
