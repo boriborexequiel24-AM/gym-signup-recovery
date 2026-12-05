@@ -9,10 +9,10 @@ import { deps, makeDue, newVisitor, operator, paymentEvent, setMode, signed, WOR
 type Visitor = Awaited<ReturnType<typeof newVisitor>>;
 
 /** The member presses "Continue to payment": a checkout with its reminder timer. */
-async function startCheckout(visitor: Visitor, overrides: { paymentRef?: string; name?: string } = {}) {
+async function startCheckout(visitor: Visitor, overrides: { paymentRef?: string; name?: string; email?: string } = {}) {
   const { data, error } = await visitor.db.rpc("start_checkout", {
     p_name: overrides.name ?? "Casey Checkout",
-    p_email: "Casey@Example.com",
+    p_email: overrides.email ?? "Casey@Example.com",
     p_plan: "standard",
     p_amount_cents: PLANS.standard.weeklyCents,
     p_payment_ref: overrides.paymentRef ?? `pay_test_${randomBytes(8).toString("hex")}`,
@@ -106,6 +106,44 @@ describe("unfinished signups", () => {
     expect(await eventKinds(visitor.sandboxId)).toContain("paid_after_follow_up");
   });
 
+  it("sends no reminder to someone who left, came back and paid", async () => {
+    const visitor = await newVisitor();
+    const first = await startCheckout(visitor);
+    const second = await startCheckout(visitor);
+    await pay(visitor, second.payment_ref);
+
+    await makeFollowUpDue(first.id);
+    await makeFollowUpDue(second.id);
+    await runFollowUpJob();
+
+    expect((await emailsFor(visitor.sandboxId)).map((e) => e.kind)).toEqual(["welcome"]);
+  });
+
+  it("sends one reminder, not two, to someone who left the payment page twice", async () => {
+    const visitor = await newVisitor();
+    const first = await startCheckout(visitor);
+    await makeFollowUpDue(first.id);
+    const second = await startCheckout(visitor);
+    await makeFollowUpDue(second.id);
+    await runFollowUpJob();
+    // Even after the newer one's reminder went out, the older one stays quiet.
+    await runFollowUpJob();
+
+    const emails = await emailsFor(visitor.sandboxId);
+    expect(emails.map((e) => e.kind)).toEqual(["finish_joining"]);
+    expect(emails[0].checkout_id).toBe(second.id);
+  });
+
+  it("keeps reminders apart for different people in the same session", async () => {
+    const visitor = await newVisitor();
+    const a = await startCheckout(visitor, { email: "a@example.com" });
+    const b = await startCheckout(visitor, { email: "b@example.com" });
+    await makeFollowUpDue(a.id);
+    await makeFollowUpDue(b.id);
+    await runFollowUpJob();
+    expect((await emailsFor(visitor.sandboxId)).map((e) => e.to_email).sort()).toEqual(["a@example.com", "b@example.com"]);
+  });
+
   it("refuses a checkout without a demo session or with a made-up payment ID", async () => {
     const visitor = await newVisitor();
     const { error } = await visitor.db.rpc("start_checkout", {
@@ -171,6 +209,19 @@ describe("Stripe's expiry, the backup", () => {
     await runFollowUpJob();
 
     expect((await emailsFor(visitor.sandboxId)).map((e) => e.kind)).toEqual(["finish_joining"]);
+  });
+
+  it("stays quiet when Stripe expires a page the member already replaced and paid", async () => {
+    const visitor = await newVisitor();
+    const oldSession = `cs_test_${randomBytes(24).toString("hex")}`;
+    await startCheckout(visitor, { paymentRef: oldSession });
+    const second = await startCheckout(visitor);
+    await pay(visitor, second.payment_ref);
+
+    const stripeDeps = { ...deps(), stripe, stripeWebhookSecret: STRIPE_WEBHOOK_SECRET };
+    const expired = expiredEvent(oldSession);
+    expect(await handleStripeWebhook(stripeDeps, expired.body, expired.signature)).toEqual({ status: 200, expired: true });
+    expect((await emailsFor(visitor.sandboxId)).map((e) => e.kind)).toEqual(["welcome"]);
   });
 
   it("refuses the expiry function without the worker secret", async () => {

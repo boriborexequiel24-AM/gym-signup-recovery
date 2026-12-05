@@ -33,12 +33,15 @@ export function DemoPanel({
   emails,
   readAt,
   paymentMode,
+  on,
 }: {
   hasSession: boolean;
   mode: MembershipMode;
   emails: PanelEmail[];
   readAt: number;
   paymentMode: "stripe" | "simulated";
+  /** The staff dashboard refreshes itself, and links back to the join page instead. */
+  on: "join" | "staff";
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -46,18 +49,22 @@ export function DemoPanel({
   const lastCount = useRef(emails.length);
   const current = MODES.find((m) => m.id === mode) ?? MODES[0];
 
-  // Open by default on a wide screen (reviewers should see it), closed on a
-  // phone where it would cover the form. The visitor's own choice is kept.
+  // On the join pages: open by default on a wide screen (reviewers should see
+  // it), closed on a phone where it would cover the form. On the staff
+  // dashboard it starts closed, since it would cover the health panel. The
+  // visitor's own choice is kept, per page.
+  const storageKey = `${STORAGE_KEY}-${on}`;
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = localStorage.getItem(storageKey);
+    const wide = window.matchMedia("(min-width: 1024px)").matches;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the browser once, after hydration
-    setOpen(stored ? stored === "open" : window.matchMedia("(min-width: 1024px)").matches);
-  }, []);
+    setOpen(stored ? stored === "open" : on === "join" && wide);
+  }, [storageKey, on]);
 
   function toggle(next: boolean) {
     setOpen(next);
     if (next) setUnseen(0);
-    localStorage.setItem(STORAGE_KEY, next ? "open" : "closed");
+    localStorage.setItem(storageKey, next ? "open" : "closed");
   }
 
   // New emails while the panel is closed show as a count on its button.
@@ -69,19 +76,23 @@ export function DemoPanel({
 
   // Live: the outbox and the switch re-read every few seconds while visible.
   useEffect(() => {
-    if (!hasSession) return;
+    if (!hasSession || on === "staff") return;
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") router.refresh();
     }, 5000);
     return () => clearInterval(timer);
-  }, [hasSession, router]);
+  }, [hasSession, on, router]);
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && toggle(false);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      localStorage.setItem(storageKey, "closed");
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, storageKey]);
 
   return (
     <>
@@ -125,7 +136,7 @@ export function DemoPanel({
             </button>
           </div>
 
-          <div className="grid gap-6 overflow-y-auto overscroll-contain px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
+          <div className="grid grid-cols-1 gap-6 overflow-y-auto overscroll-contain px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
             <section aria-labelledby="mode-h">
               <h3 id="mode-h" className="mb-2 text-[13px] font-medium">
                 The gym&apos;s membership system
@@ -154,21 +165,23 @@ export function DemoPanel({
                   joining&rdquo; email lands here about 2 minutes later.
                 </p>
               ) : (
-                <ul className="grid gap-2">
+                <ul className="grid grid-cols-1 gap-2">
                   {emails.map((email, index) => (
                     <li key={email.id}>
                       <details className="group border border-border bg-background" open={index === 0}>
                         <summary className="flex min-h-12 cursor-pointer list-none items-start justify-between gap-3 px-3 py-2.5 [&::-webkit-details-marker]:hidden">
                           <span className="min-w-0">
-                            <span className="block text-[15px] font-medium leading-snug">{email.subject}</span>
-                            <span className="block truncate text-[13px] text-muted-foreground">To {email.to}</span>
+                            <span className="block text-[15px] leading-snug font-medium wrap-anywhere">{email.subject}</span>
+                            <span className="block truncate text-[13px] text-muted-foreground" title={email.to}>
+                              To {email.to}
+                            </span>
                           </span>
                           <span className="shrink-0 text-[13px] text-muted-foreground tabular-nums">
                             {timeAgo(email.createdAt, readAt)}
                           </span>
                         </summary>
                         <div className="border-t border-border px-3 py-3">
-                          <p className="text-[14px] leading-relaxed whitespace-pre-wrap select-text">{email.body}</p>
+                          <p className="text-[14px] leading-relaxed whitespace-pre-wrap wrap-anywhere select-text">{email.body}</p>
                           {email.kind === "finish_joining" && email.checkoutId && (
                             <Link
                               href={`/join?resume=${email.checkoutId}`}
@@ -193,10 +206,10 @@ export function DemoPanel({
                   : "simulated, the same way a Stripe webhook arrives. No card is asked for."}
               </p>
               <Link
-                href="/demo"
+                href={on === "staff" ? "/join" : "/staff"}
                 className="mt-2 inline-flex min-h-11 items-center gap-2 font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
               >
-                See what happened behind the scenes <ArrowRight className="size-4" aria-hidden />
+                {on === "staff" ? "Join as a new member" : "Open the staff dashboard"} <ArrowRight className="size-4" aria-hidden />
               </Link>
             </section>
           </div>

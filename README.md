@@ -7,7 +7,7 @@ A working demo of an online gym signup that survives a membership system outage.
 - **It recovers on its own** once the membership system is back.
 - **The team knows straight away** that it happened, while the member never sees an error.
 
-**[Try the live demo]([LIVE_URL])**. The demo opens on the website of Wattlebrook Fitness, a fictional gym with 8 clubs in NSW. Press "Join now", take the membership system down yourself in the floating demo controls, sign up, and watch it wait, retry and recover. Every email the member would get shows in the demo controls' outbox.
+**[Try the live demo]([LIVE_URL])**. The demo opens on the website of Wattlebrook Fitness, a fictional gym with 8 clubs in NSW. Press "Join now", take the membership system down yourself in the floating demo controls, sign up, and watch it wait, retry and recover on the staff dashboard (`/staff`). Every email the member would get shows in the demo controls' outbox.
 
 > Built by [Zeki](https://workwithzeki.vercel.app) as a working demo for a job application. Wattlebrook Fitness is fictional, payments run in Stripe test mode (no real money moves), and every visitor gets a private session that resets after 24 hours.
 
@@ -32,8 +32,9 @@ flowchart LR
 4. **A database job wakes the retry worker every minute** while anything is due. Waits between tries grow from 1 to 2, 4, then 8 minutes.
 5. **Every attempt checks the membership system before creating.** If an earlier attempt created the member but its reply was lost, the retry links that member instead of creating a duplicate.
 6. **Alerts:** the first failure raises a warning, and anything still pending after 3 minutes raises a critical alert. Both show on the page and go to Slack through n8n.
-7. **Unfinished signups get one reminder.** Pressing "Continue to payment" saves the checkout first. If it isn't paid within 2 minutes (a day or so in production), a database job sends one "finish joining" email with a link that brings the form back filled in. Paying cancels it, paying late still works, and Stripe's own expiry is a backup that never sends a second one.
+7. **Unfinished signups get one reminder per person.** Pressing "Continue to payment" saves the checkout first. If it isn't paid within 2 minutes (a day or so in production), a database job sends one "finish joining" email with a link that brings the form back filled in. Paying cancels it, paying late still works, coming back and starting again moves the timer to the new checkout, and Stripe's own expiry is a backup that never sends a second one.
 8. **The member always hears from us once per step:** a welcome with their door code, or a temporary pass during an outage and the door code once it recovers, or a note that the team will be in touch if retries run out.
+9. **The staff dashboard** shows every signup and its retries, checkouts that weren't paid, the membership system's health (read from our own calls to it, since it has no health check), alerts, and who needs a person, with what to do.
 
 ## What happens when things go wrong
 
@@ -53,6 +54,7 @@ flowchart LR
 | n8n or Slack unreachable | The alert is still recorded and shown. Forwarding never blocks or fails anything. |
 | Member leaves the payment page without paying | One "finish joining" email after the timer, never two, even if Stripe's expiry also fires. |
 | Member pays after the reminder | Welcomed as normal, and no more reminders. |
+| Member leaves the payment page, comes back and pays | No reminder: the newer checkout carries the timer, and paying cancels it. |
 
 ## Design decisions
 
@@ -80,7 +82,7 @@ flowchart LR
 
 ## Tests
 
-32 tests run against a real local Supabase (Postgres, auth, row-level security) with this repo's migrations. Stripe webhooks are signed offline with Stripe's own SDK, so no Stripe account is needed. They cover: invalid signatures, repeated and simultaneous webhooks (simulated and Stripe), paid and unpaid Checkout sessions, wrong amounts or currencies, live Stripe keys being refused, recovery after an outage, no early retries, the stale alert firing once, giving up after 8 attempts, the flaky case with no duplicate, one worker per signup, wrong secrets, the "finish joining" reminder (sent once, cancelled by payment, Stripe expiry as backup), one email per step, and visitors' data staying private. GitHub Actions runs them on every push, with typecheck, lint and a production build.
+40 tests run against a real local Supabase (Postgres, auth, row-level security) with this repo's migrations. Stripe webhooks are signed offline with Stripe's own SDK, so no Stripe account is needed. They cover: invalid signatures, repeated and simultaneous webhooks (simulated and Stripe), paid and unpaid Checkout sessions, wrong amounts or currencies, live Stripe keys being refused, recovery after an outage, no early retries, the stale alert firing once, giving up after 8 attempts, the flaky case with no duplicate, one worker per signup, wrong secrets, the "finish joining" reminder (once per person, cancelled by payment, Stripe expiry as backup), one email per step, the staff dashboard's health reading, and visitors' data staying private. GitHub Actions runs them on every push, with typecheck, lint and a production build.
 
 ```bash
 npm run db:start
@@ -129,7 +131,9 @@ It prints a `whsec_...` signing secret: put it in `STRIPE_WEBHOOK_SECRET` and re
 | `lib/signup/stripe.ts` | Stripe Checkout page settings and Stripe's webhook |
 | `lib/signup/membership.ts` | The fake membership system and the client that talks to it |
 | `app/api/` | Webhook, retry worker and fake membership API endpoints |
-| `app/demo/` | Behind the scenes: signup records, alerts, membership records and the activity log |
+| `app/staff/` | The staff dashboard: signups, checkouts, membership system health, alerts and the activity log |
+| `lib/staff.ts` | Reads the membership system's health from our own calls to it |
+| `lib/dev/` | Development only: worst-case fixtures and the data toggle behind them |
 | `n8n/signup-alerts.json` | The n8n workflow that posts alerts to Slack |
 | `tests/` | The tests |
 

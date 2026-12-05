@@ -110,3 +110,12 @@ branches. Every later phase goes through a branch and pull request.
 | 2026-12-05 | One email per step: welcome, temporary pass, access details, finish joining, team follow-up | Each tells the member something new; a second failed retry sends nothing |
 | 2026-12-05 | Demo controls float over the join pages, open on wide screens, a closed bottom sheet on phones | Reviewers see them at once, and on a phone they would cover the form |
 | 2026-12-05 | `/demo` keeps the records, alerts and log but no join form | The join form lives at `/join`; phase 5 replaces `/demo` with the staff dashboard |
+| 2026-12-06 | `/demo` became `/staff`, with a permanent redirect | The plan named the staff dashboard `/staff`; old links keep working |
+| 2026-12-06 | Membership system health is read from our own calls, not a health check | Most membership software has no health endpoint; every attempt already leaves an event |
+| 2026-12-06 | One "finish joining" reminder per person, not per checkout | Leaving and coming back made a second checkout, so a member who then paid still got the first one's reminder |
+| 2026-12-06 | The newest checkout carries the reminder timer | Coming back restarts the clock, which is what a member expects |
+| 2026-12-06 | The demo controls start closed on `/staff`, remembered per page | Open, they cover the health panel |
+| 2026-12-06 | Worst-case fixtures and a data toggle, dev only, kept in the repo | The break-ui pass's regression test; the production build drops the toggle |
+| 2026-12-06 | Grids holding typed text get a real column template, and text wraps with `overflow-wrap: anywhere` | One long name or Stripe ID otherwise widened the whole page on a phone |
+| 2026-12-06 | Name and email wrap in full on the payment page instead of truncating | It's where the member checks what they typed |
+| 2026-12-06 | The activity log shows 12 steps, the rest behind "Show older steps" | 60 steps made the staff page several screens tall |

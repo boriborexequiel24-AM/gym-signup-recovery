@@ -18,7 +18,7 @@ Plan agreed 2026-12-05. Full plan, decisions and phases in [docs/PLAN.md](docs/P
 | 2. Stripe test mode | Code done 2026-12-05 on `phase-2/stripe`: Checkout, webhook, simulated fallback, 21 tests pass. Not yet tried against a real Stripe account (needs Zeki's test keys and the Stripe CLI). |
 | 3. Website | Done 2026-12-05 on `phase-3/website`: one-page gym site in `public/` at `/`, old landing moved to `/join`, design skill gate PASS, 21 tests pass. Photos are Commons stand-ins. |
 | 4. Join flow, outbox, follow-up | Done 2026-12-05 on `phase-4/join-flow`: `/join` form, simulated payment page, welcome page, floating demo controls with outbox, 2-minute "finish joining" reminder in pg_cron, member emails, 32 tests pass. Checked in the browser at 1440, 800 and 375; real-phone check still to do. |
-| 5. Staff dashboard, stress test | Not started |
+| 5. Staff dashboard, stress test | Done 2026-12-06 on `phase-5/staff-dashboard`: `/staff` (signups, checkouts, health, alerts, log; `/demo` redirects), break-ui pass with worst-case fixtures and fixes, one reminder per person (new migration), 40 tests pass. Real-phone check still to do. |
 | 6. Deploy | Not started |
 | 7. Loom script, follow-up email | Not started |
 
@@ -37,6 +37,13 @@ Plan agreed 2026-12-05. Full plan, decisions and phases in [docs/PLAN.md](docs/P
   starts the "finish joining" timer (`follow_up_after_seconds`, 120 in the demo). The pg_cron job
   `gym-follow-ups` sends it once; a payment cancels it; Stripe's `checkout.session.expired` is the
   backup. Member emails are inserted into `gym.outbox` by the database functions themselves.
+- One reminder per person: `gym.reminder_still_needed` skips a checkout when the same session and
+  email has a newer checkout, a paid one, or an earlier reminder (migration `20261206000000`).
+- `/staff` reads `demo.snapshot()`. Membership system health comes from our own attempt events
+  (`lib/staff.ts`), since the membership system has no health check.
+- Dev only: a "Demo data / Worst case / Empty / One / At the caps" toggle on `/join` and `/staff`
+  (cookie `wb-dev-data`, fixtures in `lib/dev/worst-case.ts`). The production build drops it.
+  Re-check the worst case after changing the dashboard, the join pages or the demo controls.
 - Real email sending is a trigger on `gym.outbox` that posts to `email_webhook_url` with
   `to: email_real_to` only. Both settings are empty until phase 6.
 - Tests run against a real local Supabase: `npm run db:start`, then `npm test`. Docker Desktop

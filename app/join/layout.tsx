@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { Brand } from "@/components/brand";
+import { DevDataSwitch } from "@/components/dev/dev-data-switch";
 import { DemoControls } from "@/components/join/demo-controls";
 
 export const dynamic = "force-dynamic";
@@ -13,9 +14,11 @@ export default function JoinLayout({ children }: { children: React.ReactNode }) 
           <Brand />
           <a
             href="/"
-            className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-[15px] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
           >
-            <ArrowLeft className="size-4" aria-hidden /> Back to the site
+            <ArrowLeft className="size-4" aria-hidden />
+            <span className="max-[379px]:hidden">Back to the site</span>
+            <span className="min-[380px]:hidden">The site</span>
           </a>
         </div>
       </header>
@@ -30,6 +33,7 @@ export default function JoinLayout({ children }: { children: React.ReactNode }) 
         </p>
       </footer>
       <DemoControls />
+      <DevDataSwitch />
     </div>
   );
 }

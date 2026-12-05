@@ -35,7 +35,7 @@ export async function setMembershipMode(formData: FormData) {
   if (!session) redirect("/join?limit=1");
   await demo.setMembershipMode(mode as MembershipMode);
   revalidatePath("/join", "layout");
-  revalidatePath("/demo");
+  revalidatePath("/staff");
 }
 
 export type JoinState = { error?: string; values?: { name: string; email: string; plan: string } };
@@ -133,7 +133,7 @@ export async function replayWebhook(formData: FormData) {
     plan: signup.plan,
     amountCents: signup.amount_cents,
   });
-  revalidatePath("/demo");
+  revalidatePath("/staff");
 }
 
 async function sendPaymentWebhook(

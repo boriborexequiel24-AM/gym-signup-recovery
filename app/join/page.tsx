@@ -1,6 +1,8 @@
 import { JoinForm } from "@/components/join/join-form";
 import { stripeSettings } from "@/lib/config";
 import { demoArea } from "@/lib/demo";
+import { devDataset } from "@/lib/dev/dataset";
+import { WORST_MEMBER } from "@/lib/dev/worst-case";
 import { isPlanId, type PlanId } from "@/lib/signup/types";
 import { createVisitorClient } from "@/lib/supabase";
 
@@ -22,6 +24,8 @@ export default async function JoinPage({
 
   // "Finish joining" from the reminder email: the form comes back filled in.
   let initial: { name: string; email: string; plan: PlanId } = { name: "Sam Taylor", email: "sam@example.com", plan: "standard" };
+  // Development only: the worst-case member, entered through the real form.
+  if ((await devDataset()) === "worst") initial = { ...WORST_MEMBER, plan: "standard" };
   let resumed = false;
   if (resume) {
     const demo = demoArea(await createVisitorClient());

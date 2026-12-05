@@ -39,7 +39,8 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   }
 
   const firstName = signup.name.split(/\s+/)[0];
-  const plan = isPlanId(signup.plan) ? PLANS[signup.plan].label : signup.plan;
+  // "Your 6-month membership", not "Your 6 months membership".
+  const plan = isPlanId(signup.plan) ? PLANS[signup.plan].inSentence : "new";
 
   if (signup.status === "complete") {
     return (
@@ -47,14 +48,14 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
         <p className="flex items-center gap-2 text-[15px] font-medium text-ok" role="status">
           <Check className="size-4" strokeWidth={3} aria-hidden /> Payment received
         </p>
-        <h1 className="font-heading text-[40px] leading-tight tracking-tight md:text-[52px]">
+        <h1 className="font-heading text-[40px] leading-tight tracking-tight wrap-anywhere md:text-[52px]">
           Welcome to Wattlebrook, {firstName}
         </h1>
         <p className="text-[17px] text-muted-foreground">
-          Your {plan.toLowerCase()} membership is ready. Your door code opens all eight clubs, any hour.
+          Your {plan} membership is ready. Your door code opens all eight clubs, any hour.
         </p>
-        <dl className="grid grid-cols-2 border border-border bg-card">
-          <div className="border-r border-border p-5">
+        <dl className="grid grid-cols-1 border border-border bg-card min-[400px]:grid-cols-2">
+          <div className="border-b border-border p-5 min-[400px]:border-r min-[400px]:border-b-0">
             <dt className="text-[14px] text-muted-foreground">Member number</dt>
             <dd className="mt-1 font-heading text-[30px] tabular-nums select-all">{signup.member_number}</dd>
           </div>
@@ -63,7 +64,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
             <dd className="mt-1 font-heading text-[30px] tracking-[0.08em] tabular-nums select-all">{signup.door_code}</dd>
           </div>
         </dl>
-        <p className="text-[15px] text-muted-foreground">We&apos;ve also emailed these to {signup.email}.</p>
+        <p className="text-[15px] text-muted-foreground wrap-anywhere">We&apos;ve also emailed these to {signup.email}.</p>
         <Next />
       </Shell>
     );
@@ -77,7 +78,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
       <p className="flex items-center gap-2 text-[15px] font-medium text-ok" role="status">
         <Check className="size-4" strokeWidth={3} aria-hidden /> Payment received
       </p>
-      <h1 className="font-heading text-[40px] leading-tight tracking-tight md:text-[52px]">You&apos;re in, {firstName}</h1>
+      <h1 className="font-heading text-[40px] leading-tight tracking-tight wrap-anywhere md:text-[52px]">You&apos;re in, {firstName}</h1>
       <p className="text-[17px] text-muted-foreground">
         Start training today with your temporary pass. Show it at the front desk of any club.
       </p>
@@ -85,7 +86,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
         <p className="text-[14px] text-muted-foreground">Temporary pass</p>
         <p className="mt-1 font-heading text-[36px] tracking-[0.12em] select-all">{signup.temp_pass}</p>
       </div>
-      <p className="flex items-start gap-2 text-[15px] text-muted-foreground">
+      <p className="flex items-start gap-2 text-[15px] text-muted-foreground wrap-anywhere">
         <Clock className="mt-0.5 size-4 shrink-0" aria-hidden />
         {signup.status === "needs_attention"
           ? "Our team is finishing your membership card and will be in touch today."
@@ -106,8 +107,8 @@ function Next() {
       <a href="/#visit" className="inline-flex min-h-11 items-center font-medium underline decoration-border underline-offset-4 hover:decoration-foreground">
         Find your nearest club
       </a>
-      <Link href="/demo" className="inline-flex min-h-11 items-center font-medium underline decoration-border underline-offset-4 hover:decoration-foreground">
-        See what happened behind the scenes
+      <Link href="/staff" className="inline-flex min-h-11 items-center font-medium underline decoration-border underline-offset-4 hover:decoration-foreground">
+        See it on the staff dashboard
       </Link>
     </div>
   );

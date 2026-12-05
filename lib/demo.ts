@@ -58,15 +58,16 @@ export function demoArea(supabase: GymSupabaseClient) {
       if (error) throw new Error(`set_membership_mode: ${error.message}`);
     },
 
-    /** Everything the demo page shows, newest first. */
+    /** Everything the staff dashboard shows, newest first. */
     async snapshot() {
-      const [signups, events, alerts, members] = await Promise.all([
+      const [signups, events, alerts, members, checkouts] = await Promise.all([
         db.from("signups").select("*").order("created_at", { ascending: false }).limit(25),
         db.from("events").select("*").order("id", { ascending: false }).limit(60),
         db.from("alerts").select("*").order("id", { ascending: false }).limit(30),
         db.from("membership_members").select("*").order("created_at", { ascending: false }).limit(50),
+        db.from("checkouts").select("*").order("created_at", { ascending: false }).limit(40),
       ]);
-      for (const result of [signups, events, alerts, members]) {
+      for (const result of [signups, events, alerts, members, checkouts]) {
         if (result.error) throw new Error(result.error.message);
       }
       return {
@@ -76,6 +77,7 @@ export function demoArea(supabase: GymSupabaseClient) {
         events: events.data ?? [],
         alerts: alerts.data ?? [],
         members: members.data ?? [],
+        checkouts: checkouts.data ?? [],
       };
     },
 

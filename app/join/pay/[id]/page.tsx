@@ -49,12 +49,12 @@ export default async function PayPage({
           <dd className="font-medium">{plan.label}</dd>
         </div>
         <div className="flex justify-between gap-4">
-          <dt className="text-muted-foreground">Name</dt>
-          <dd className="min-w-0 truncate font-medium">{checkout.name}</dd>
+          <dt className="shrink-0 text-muted-foreground">Name</dt>
+          <dd className="min-w-0 text-right font-medium wrap-anywhere">{checkout.name}</dd>
         </div>
         <div className="flex justify-between gap-4">
-          <dt className="text-muted-foreground">Email</dt>
-          <dd className="min-w-0 truncate font-medium">{checkout.email}</dd>
+          <dt className="shrink-0 text-muted-foreground">Email</dt>
+          <dd className="min-w-0 text-right font-medium wrap-anywhere">{checkout.email}</dd>
         </div>
         <div className="flex items-baseline justify-between gap-4 border-t border-border pt-3">
           <dt className="font-medium">Due today</dt>
