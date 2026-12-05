@@ -79,8 +79,8 @@ describe("Stripe Checkout page", () => {
     });
     // Stripe refuses an expiry sooner than 30 minutes.
     expect(params.expires_at! - now.getTime() / 1000).toBeGreaterThanOrEqual(30 * 60);
-    expect(params.success_url).toBe("https://demo.example/demo?checkout=success");
-    expect(params.cancel_url).toBe("https://demo.example/demo?checkout=cancelled");
+    expect(params.success_url).toBe("https://demo.example/join/welcome?payment={CHECKOUT_SESSION_ID}");
+    expect(params.cancel_url).toBe("https://demo.example/join?checkout=cancelled");
   });
 });
 
@@ -156,9 +156,10 @@ describe("Stripe webhook", () => {
       status: 200,
       ignored: "payment_status unpaid",
     });
+    // An expired page with no checkout of ours: acknowledged, nothing saved.
     expect(await handleStripeWebhook(stripeDeps(), expired.body, expired.signature)).toEqual({
       status: 200,
-      ignored: "checkout.session.expired",
+      expired: false,
     });
     const { data } = await operator().from("signups").select("id").eq("sandbox_id", visitor.sandboxId);
     expect(data).toEqual([]);

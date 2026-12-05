@@ -102,3 +102,11 @@ branches. Every later phase goes through a branch and pull request.
 | 2026-12-05 | One moment (the FAQ photo develops), not two | The skill gives two only to pages of eight sections or more; this one has five |
 | 2026-12-05 | Plans renamed No lock-in, 6 months, 12 months at $23.95, $19.95, $16.95 a week | Matches the site; the database ids (casual, standard, annual) stay so no migration is needed |
 | 2026-12-05 | Every page says the gym is fictional in its footer, not in a banner | One plain line keeps it honest without covering the site |
+| 2026-12-05 | Member emails are written by the database at the moment things happen | One place decides each email, so a repeated webhook or retry never sends a second one |
+| 2026-12-05 | A simulated payment page at `/join/pay/<id>` when Stripe keys aren't set | Visitors need a page to leave without paying, or the "finish joining" email can't be shown |
+| 2026-12-05 | The reminder job runs in the database every minute (pg_cron) | It fires even when nobody has the site open, like the retry job |
+| 2026-12-05 | The checkout is saved before the payment page opens | The reminder timer needs a record even if the visitor never comes back |
+| 2026-12-05 | Real email forwarding goes only to `email_real_to` in `gym.settings`, never the typed address | A public demo must not email strangers; set up in phase 6 |
+| 2026-12-05 | One email per step: welcome, temporary pass, access details, finish joining, team follow-up | Each tells the member something new; a second failed retry sends nothing |
+| 2026-12-05 | Demo controls float over the join pages, open on wide screens, a closed bottom sheet on phones | Reviewers see them at once, and on a phone they would cover the form |
+| 2026-12-05 | `/demo` keeps the records, alerts and log but no join form | The join form lives at `/join`; phase 5 replaces `/demo` with the staff dashboard |

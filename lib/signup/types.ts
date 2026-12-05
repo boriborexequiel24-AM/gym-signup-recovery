@@ -8,6 +8,8 @@ export type Signup = Database["gym"]["Tables"]["signups"]["Row"];
 export type SignupEvent = Database["gym"]["Tables"]["events"]["Row"];
 export type Alert = Database["gym"]["Tables"]["alerts"]["Row"];
 export type MembershipRecord = Database["gym"]["Tables"]["membership_members"]["Row"];
+export type Checkout = Database["gym"]["Tables"]["checkouts"]["Row"];
+export type OutboxEmail = Database["gym"]["Tables"]["outbox"]["Row"];
 export type MembershipMode = "up" | "down" | "flaky";
 
 /**
@@ -16,9 +18,9 @@ export type MembershipMode = "up" | "down" | "flaky";
  * check constraint; the labels are what members see.
  */
 export const PLANS = {
-  casual: { label: "No lock-in", weeklyCents: 2395 },
-  standard: { label: "6 months", weeklyCents: 1995 },
-  annual: { label: "12 months", weeklyCents: 1695 },
+  casual: { label: "No lock-in", weeklyCents: 2395, term: "No minimum term. Leave with 14 days' notice." },
+  standard: { label: "6 months", weeklyCents: 1995, term: "6-month minimum. Bring a friend once a month." },
+  annual: { label: "12 months", weeklyCents: 1695, term: "12-month minimum. Bring a friend any visit." },
 } as const;
 export type PlanId = keyof typeof PLANS;
 

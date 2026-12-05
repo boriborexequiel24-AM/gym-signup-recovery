@@ -11,79 +11,110 @@ import { checkoutSessionParams, stripeClient } from "@/lib/signup/stripe";
 import { isPlanId, PLANS, type MembershipMode, type PaymentEvent } from "@/lib/signup/types";
 import { createVisitorClient } from "@/lib/supabase";
 
-export type OpenDemoState = { limitReached: boolean };
-
-/** "Open the demo": an anonymous session and a private demo session, then the demo page. */
-export async function openDemo(): Promise<OpenDemoState> {
+/**
+ * The visitor's private demo session. Opened on their first action (joining,
+ * or flipping the membership system switch), within the daily limit per network.
+ */
+async function ensureSession() {
   const demo = demoArea(await createVisitorClient());
+  const current = await demo.current();
+  if (current) return { demo, session: current };
   const opened = await demo.open({ ip: await visitorIp(), salt: secrets().ipHashSalt, dailyLimit: sessionsPerNetworkPerDay() });
-  if (opened === "limit_reached") return { limitReached: true };
-  redirect("/demo");
+  if (opened === "limit_reached") return { demo, session: null };
+  return { demo, session: opened };
 }
 
+const LIMIT_MESSAGE = "This network has opened the most demo sessions allowed today. Please come back tomorrow.";
+const SIGNUP_LIMIT_MESSAGE = "This demo session has reached its signup limit. Open a new one tomorrow.";
+
+/** The demo controls' switch: take the visitor's membership system up, down or flaky. */
 export async function setMembershipMode(formData: FormData) {
   const mode = String(formData.get("mode"));
   if (mode !== "up" && mode !== "down" && mode !== "flaky") return;
-  const demo = demoArea(await createVisitorClient());
-  if (!(await demo.current())) redirect("/join");
+  const { demo, session } = await ensureSession();
+  if (!session) redirect("/join?limit=1");
   await demo.setMembershipMode(mode as MembershipMode);
+  revalidatePath("/join", "layout");
   revalidatePath("/demo");
 }
 
-export type SignUpState = { error?: string; signupId?: string };
+export type JoinState = { error?: string; values?: { name: string; email: string; plan: string } };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const SIGNUP_LIMIT_MESSAGE = "This demo session has reached its signup limit. Open a new one tomorrow.";
-
 /**
- * The member joins and pays. With Stripe test keys set, they pay on Stripe's
- * hosted Checkout page and Stripe calls /api/webhooks/stripe. Without them,
- * payment is simulated: we make up a payment ID and send ourselves the signed
- * "payment succeeded" webhook, the way Stripe would.
+ * "Continue to payment". The checkout is recorded first, which starts the
+ * "finish joining" timer, then the payment page opens: Stripe's hosted
+ * Checkout with test keys, otherwise our simulated payment page.
  */
-export async function signUp(_previous: SignUpState, formData: FormData): Promise<SignUpState> {
-  const demo = demoArea(await createVisitorClient());
-  const session = await demo.current();
-  if (!session) redirect("/join");
-
+export async function startJoin(_previous: JoinState, formData: FormData): Promise<JoinState> {
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const plan = String(formData.get("plan") ?? "");
-  if (!name || name.length > 80) return { error: "Enter a name (up to 80 characters)." };
-  if (!EMAIL.test(email) || email.length > 120) return { error: "Enter an email address, for example sam@example.com." };
-  if (!isPlanId(plan)) return { error: "Choose a plan." };
+  const values = { name, email, plan };
+  if (!name || name.length > 80) return { values, error: "Enter your name (up to 80 characters)." };
+  if (!EMAIL.test(email) || email.length > 120) return { values, error: "Enter an email address, like sam@example.com." };
+  if (!isPlanId(plan)) return { values, error: "Choose a membership." };
+
+  const { demo, session } = await ensureSession();
+  if (!session) return { values, error: LIMIT_MESSAGE };
+  // Checked before any payment page opens, so nobody pays for a signup the demo would refuse.
+  if ((await demo.signupCount()) >= 25) return { values, error: SIGNUP_LIMIT_MESSAGE };
+  const amountCents = PLANS[plan].weeklyCents;
 
   const stripe = stripeSettings();
   if (stripe) {
-    // Checked here too, so nobody pays on Stripe for a signup the demo would refuse.
-    if ((await demo.signupCount()) >= 25) return { error: SIGNUP_LIMIT_MESSAGE };
     let checkoutUrl: string | null = null;
+    let paymentRef: string | null = null;
     try {
       const checkout = await stripeClient(stripe).checkout.sessions.create(
         checkoutSessionParams({ sandboxId: session.id, name, email, plan, origin: await ownOrigin() }),
       );
       checkoutUrl = checkout.url;
+      paymentRef = checkout.id;
     } catch (error) {
       console.error("Stripe Checkout session failed", error);
     }
-    if (!checkoutUrl) return { error: "We couldn't open the payment page. Please try again." };
+    if (!checkoutUrl || !paymentRef) return { values, error: "We couldn't open the payment page. Please try again." };
+    const started = await demo.startCheckout({ name, email, plan, amountCents, paymentRef });
+    if (started === "limit_reached") return { values, error: SIGNUP_LIMIT_MESSAGE };
     redirect(checkoutUrl);
   }
 
-  const event: PaymentEvent = {
-    type: "payment.succeeded",
-    paymentId: `pay_sim_${randomBytes(8).toString("hex")}`,
-    sandboxId: session.id,
+  const started = await demo.startCheckout({
     name,
     email,
     plan,
-    amountCents: PLANS[plan].weeklyCents,
-  };
-  const result = await sendPaymentWebhook(event);
-  revalidatePath("/demo");
-  if ("error" in result) return { error: result.error };
-  return { signupId: result.signupId };
+    amountCents,
+    paymentRef: `pay_sim_${randomBytes(12).toString("hex")}`,
+  });
+  if (started === "limit_reached") return { values, error: SIGNUP_LIMIT_MESSAGE };
+  redirect(`/join/pay/${started.id}`);
+}
+
+/**
+ * "Pay" on the simulated payment page. We send ourselves the signed "payment
+ * succeeded" webhook, the way Stripe would, then show the welcome page.
+ */
+export async function payCheckout(formData: FormData) {
+  const demo = demoArea(await createVisitorClient());
+  if (!(await demo.current())) redirect("/join");
+  const checkout = await demo.checkout(String(formData.get("checkoutId") ?? ""));
+  if (!checkout || !isPlanId(checkout.plan)) redirect("/join");
+  if (checkout.status !== "paid") {
+    const result = await sendPaymentWebhook({
+      type: "payment.succeeded",
+      paymentId: checkout.payment_ref,
+      sandboxId: checkout.sandbox_id,
+      name: checkout.name,
+      email: checkout.email,
+      plan: checkout.plan,
+      amountCents: PLANS[checkout.plan].weeklyCents,
+    });
+    if ("error" in result) redirect(`/join/pay/${checkout.id}?error=${result.code}`);
+  }
+  revalidatePath("/join", "layout");
+  redirect(`/join/welcome?payment=${encodeURIComponent(checkout.payment_ref)}`);
 }
 
 /** Sends the same payment webhook again, as a provider does when it thinks a delivery failed. */
@@ -105,7 +136,9 @@ export async function replayWebhook(formData: FormData) {
   revalidatePath("/demo");
 }
 
-async function sendPaymentWebhook(event: PaymentEvent): Promise<{ signupId: string } | { error: string }> {
+async function sendPaymentWebhook(
+  event: PaymentEvent,
+): Promise<{ signupId: string } | { error: string; code: "limit" | "failed" }> {
   const body = JSON.stringify(event);
   const response = await fetch(`${await ownOrigin()}/api/webhooks/payment`, {
     method: "POST",
@@ -115,9 +148,9 @@ async function sendPaymentWebhook(event: PaymentEvent): Promise<{ signupId: stri
   });
   const result = (await response.json().catch(() => null)) as { signupId?: string; error?: string } | null;
   if (response.ok && result?.signupId) return { signupId: result.signupId };
-  if (response.status === 429) return { error: SIGNUP_LIMIT_MESSAGE };
+  if (response.status === 429) return { error: SIGNUP_LIMIT_MESSAGE, code: "limit" };
   if (response.status === 409) redirect("/join");
-  return { error: "Something went wrong recording the payment. Please try again." };
+  return { error: "Something went wrong recording the payment. Please try again.", code: "failed" };
 }
 
 /** This app's own address. APP_URL wins, so a forged Host header can't redirect the signed webhook. */

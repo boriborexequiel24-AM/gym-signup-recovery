@@ -17,7 +17,7 @@ Plan agreed 2026-12-05. Full plan, decisions and phases in [docs/PLAN.md](docs/P
 | 1. Baseline | Done 2026-12-05: 11 tests pass, typecheck, lint and build clean, first commit on `main` |
 | 2. Stripe test mode | Code done 2026-12-05 on `phase-2/stripe`: Checkout, webhook, simulated fallback, 21 tests pass. Not yet tried against a real Stripe account (needs Zeki's test keys and the Stripe CLI). |
 | 3. Website | Done 2026-12-05 on `phase-3/website`: one-page gym site in `public/` at `/`, old landing moved to `/join`, design skill gate PASS, 21 tests pass. Photos are Commons stand-ins. |
-| 4. Join flow, outbox, follow-up | Not started |
+| 4. Join flow, outbox, follow-up | Done 2026-12-05 on `phase-4/join-flow`: `/join` form, simulated payment page, welcome page, floating demo controls with outbox, 2-minute "finish joining" reminder in pg_cron, member emails, 32 tests pass. Checked in the browser at 1440, 800 and 375; real-phone check still to do. |
 | 5. Staff dashboard, stress test | Not started |
 | 6. Deploy | Not started |
 | 7. Loom script, follow-up email | Not started |
@@ -33,6 +33,12 @@ Plan agreed 2026-12-05. Full plan, decisions and phases in [docs/PLAN.md](docs/P
 - Our database is the source of truth, not the membership system. The payment webhook saves the
   signup first (unique payment ID), then tries the membership system. A pg_cron job retries.
 - Every create in the membership system is "check, then create", so retries never duplicate.
+- Join flow: `/join` saves a checkout (`gym.start_checkout`) before the payment page opens, which
+  starts the "finish joining" timer (`follow_up_after_seconds`, 120 in the demo). The pg_cron job
+  `gym-follow-ups` sends it once; a payment cancels it; Stripe's `checkout.session.expired` is the
+  backup. Member emails are inserted into `gym.outbox` by the database functions themselves.
+- Real email sending is a trigger on `gym.outbox` that posts to `email_webhook_url` with
+  `to: email_real_to` only. Both settings are empty until phase 6.
 - Tests run against a real local Supabase: `npm run db:start`, then `npm test`. Docker Desktop
   must be running. Local ports are 443xx: they don't clash with other projects, and they sit below
   the range Windows reserves for Hyper-V (the old 553xx ports were blocked by it).

@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   Clock,
   Info,
@@ -14,14 +16,13 @@ import {
 import { replayWebhook, setMembershipMode } from "@/app/actions";
 import { Brand } from "@/components/brand";
 import { AutoRefresh } from "@/components/demo/auto-refresh";
-import { SignupForm } from "@/components/demo/signup-form";
-import { stripeSettings } from "@/lib/config";
 import { demoArea } from "@/lib/demo";
 import { timeAgo, timeUntil } from "@/lib/format";
-import { formatAud, PLANS, isPlanId, type Alert, type MembershipMode, type Signup } from "@/lib/signup/types";
+import { formatAud, PLANS, isPlanId, type Alert, type MembershipMode } from "@/lib/signup/types";
 import { createVisitorClient } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Behind the scenes | Wattlebrook Fitness" };
 
 const MODES: { id: MembershipMode; label: string; icon: LucideIcon; text: string; on: string }[] = [
   {
@@ -59,14 +60,11 @@ const ALERT_LOOK: Record<string, { label: string; icon: LucideIcon; style: strin
   critical: { label: "Critical", icon: Siren, style: "border-critical/40 bg-critical-soft text-critical" },
 };
 
-export default async function DemoPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
+export default async function DemoPage() {
   const demo = demoArea(await createVisitorClient());
   const session = await demo.current();
   if (!session) redirect("/join");
-  const { checkout } = await searchParams;
-  const paymentMode = stripeSettings() ? "stripe" : "simulated";
   const { signups, events, alerts, members, readAt: now } = await demo.snapshot();
-  const latest = signups[0];
   const mode = MODES.find((m) => m.id === session.membershipMode) ?? MODES[0];
 
   const refCounts = new Map<string, number>();
@@ -79,7 +77,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
       <AutoRefresh />
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-          <Brand subtitle="Online signup · recovery demo" />
+          <Brand subtitle="Behind the scenes of the online signup" />
           <p className="text-[14px] text-muted-foreground">
             Private session · resets in{" "}
             {Math.max(1, Math.ceil((session.expiresAt.getTime() - now) / 3_600_000))} h · updates live
@@ -88,22 +86,15 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
       </header>
 
       <main className="mx-auto grid max-w-6xl gap-5 px-4 py-6 lg:grid-cols-12">
-        {checkout === "success" && (
-          <p role="status" className="rounded-xl bg-ok-soft px-5 py-3 text-[15px] font-semibold text-ok lg:col-span-12">
-            Payment received on Stripe. The new membership is being set up below, and this page updates on its own.
-          </p>
-        )}
-        {checkout === "cancelled" && (
-          <p role="status" className="rounded-xl bg-warning-soft px-5 py-3 text-[15px] font-semibold text-warning lg:col-span-12">
-            Payment cancelled on Stripe. Nothing was charged and no signup was recorded.
-          </p>
-        )}
-        <section className="rounded-xl border-l-4 border-primary bg-card px-5 py-4 text-[15px] lg:col-span-12">
-          <strong className="font-heading text-[18px] tracking-wide text-primary uppercase">Try it:</strong> take the
-          membership system <strong>Down</strong>, join below, and watch the signup wait safely. Switch it back{" "}
-          <strong>Up</strong> and it recovers on its own at its next try (shown in the records; waits grow 1, 2, 4,
-          then 8 minutes). Then try <strong>Flaky</strong>, and <strong>Replay webhook</strong> on any signup to
-          send the same payment twice.
+        <section className="border-l-4 border-primary bg-card px-5 py-4 text-[15px] lg:col-span-12">
+          <strong className="font-heading text-[18px]">Try it:</strong> take the membership system{" "}
+          <strong>Down</strong>, then{" "}
+          <Link href="/join" className="font-medium underline underline-offset-4">
+            join as a new member
+          </Link>
+          . The member still gets in with a temporary pass, and the signup waits safely here. Switch it back{" "}
+          <strong>Up</strong> and it recovers on its own at its next try (waits grow 1, 2, 4, then 8 minutes). Then try{" "}
+          <strong>Flaky</strong>, and <strong>Replay webhook</strong> on any signup to send the same payment twice.
         </section>
 
         <div className="grid min-w-0 content-start gap-5 lg:col-span-5">
@@ -118,7 +109,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
                     name="mode"
                     value={m.id}
                     aria-pressed={active}
-                    className={`flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border-2 font-heading text-[18px] font-bold tracking-wide uppercase transition-colors duration-200 ${
+                    className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-sm border font-heading text-[18px] transition-colors duration-200 ${
                       active ? m.on : "border-border bg-background text-muted-foreground hover:border-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -133,23 +124,13 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
             </p>
           </Card>
 
-          <Card
-            step="2"
-            title="Join Wattlebrook"
-            subtitle={
-              paymentMode === "stripe"
-                ? "Pay on Stripe's test Checkout page. Stripe then calls our webhook."
-                : "Payment is simulated, exactly like a Stripe webhook."
-            }
-          >
-            <SignupForm paymentMode={paymentMode} />
-          </Card>
-
-          <Card step="3" title="What the member sees" subtitle="The member never sees an error. Only the team does.">
-
-            <div role="status" aria-atomic="true">
-              {latest ? <MemberView signup={latest} /> : <Empty>Join above to see the new member&apos;s confirmation.</Empty>}
-            </div>
+          <Card step="2" title="Join as a new member" subtitle="The real join page, with the demo controls floating over it.">
+            <Link
+              href="/join"
+              className="inline-flex min-h-12 items-center gap-2 bg-primary px-5 text-[16px] font-medium text-primary-foreground transition-[background-color,transform] duration-100 ease-out hover:bg-primary-hover active:scale-[0.98]"
+            >
+              Open the join page <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </Card>
         </div>
 
@@ -210,7 +191,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
                             <input type="hidden" name="signupId" value={signup.id} />
                             <button
                               aria-label={`Replay payment webhook for ${signup.name}`}
-                              className="min-h-11 cursor-pointer rounded-md border border-border px-3 text-[14px] font-semibold whitespace-nowrap transition-colors duration-200 hover:border-primary hover:text-primary"
+                              className="min-h-11 rounded-sm border border-border px-3 text-[14px] font-semibold whitespace-nowrap transition-colors duration-200 hover:border-primary hover:text-primary"
                             >
                               Replay webhook
                             </button>
@@ -231,7 +212,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
             <p
               role="status"
               aria-atomic="true"
-              className={`mb-3 inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[15px] font-semibold ${
+              className={`mb-3 inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-[15px] font-semibold ${
                 duplicates === 0 ? "bg-ok-soft text-ok" : "bg-critical-soft text-critical"
               }`}
             >
@@ -246,7 +227,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
                 {members.map((member) => (
                   <li key={member.id} className="flex flex-wrap justify-between gap-2 border-t border-border pt-1.5">
                     <span>
-                      <span className="font-heading text-[17px] font-bold tracking-wide">{member.member_number}</span> ·{" "}
+                      <span className="font-heading text-[17px] tracking-wide">{member.member_number}</span> ·{" "}
                       {member.name}
                     </span>
                     <span className="text-[14px] text-muted-foreground">{timeAgo(member.created_at, now)}</span>
@@ -301,18 +282,18 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className="min-w-0 rounded-xl border border-border bg-card p-5">
+    <section className="min-w-0 border border-border bg-card p-5">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="flex items-center gap-2.5 font-heading text-[24px] leading-tight font-bold tracking-wide uppercase">
+        <h2 className="flex items-center gap-2.5 font-heading text-[24px] leading-tight">
           {step && (
-            <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-[18px] text-primary-foreground">
+            <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-primary text-[18px] text-primary-foreground">
               {step}
             </span>
           )}
           {title}
         </h2>
         {aside && (
-          <span className="shrink-0 rounded-md bg-pending-soft px-2.5 py-1 text-[13px] font-semibold text-pending">{aside}</span>
+          <span className="shrink-0 rounded-sm bg-pending-soft px-2.5 py-1 text-[13px] font-semibold text-pending">{aside}</span>
         )}
       </div>
       {subtitle && <p className="mt-1 mb-4 text-[14px] text-muted-foreground">{subtitle}</p>}
@@ -333,7 +314,7 @@ function StatusBadge({ status }: { status: string }) {
   const look = STATUS[status] ?? { label: status, icon: Info, style: "bg-raised" };
   const Icon = look.icon;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[13px] font-semibold whitespace-nowrap ${look.style}`}>
+    <span className={`inline-flex items-center gap-1 rounded-sm px-2 py-1 text-[13px] font-semibold whitespace-nowrap ${look.style}`}>
       <Icon className="size-3.5" aria-hidden />
       {look.label}
     </span>
@@ -344,59 +325,12 @@ function AlertRow({ alert, now }: { alert: Alert; now: number }) {
   const look = ALERT_LOOK[alert.level] ?? ALERT_LOOK.info;
   const Icon = look.icon;
   return (
-    <li className={`flex animate-in gap-2.5 rounded-md border px-3 py-2.5 text-[15px] duration-300 fade-in slide-in-from-top-1 ${look.style}`}>
+    <li className={`flex animate-in gap-2.5 rounded-sm border px-3 py-2.5 text-[15px] duration-300 fade-in slide-in-from-top-1 ${look.style}`}>
       <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
       <span className="grow">
         <span className="font-semibold">{look.label}:</span> <span className="text-foreground">{alert.message}</span>
       </span>
       <span className="shrink-0 text-[13px] tabular-nums opacity-90">{timeAgo(alert.created_at, now)}</span>
     </li>
-  );
-}
-
-function MemberView({ signup }: { signup: Signup }) {
-  if (signup.status === "complete") {
-    return (
-      <div className="rounded-lg border border-ok/40 bg-ok-soft p-4 text-[15px]">
-        <p className="flex items-center gap-2 font-heading text-[22px] font-bold tracking-wide text-ok uppercase">
-          <CheckCircle2 className="size-5" aria-hidden /> Welcome, {signup.name}!
-        </p>
-        <p className="mt-1">Your membership is ready. In a real signup, these details are also emailed to {signup.email}.</p>
-        <dl className="mt-3 grid grid-cols-2 gap-3">
-          <div className="rounded-md bg-background px-3 py-2">
-            <dt className="text-[13px] text-muted-foreground">Member number</dt>
-            <dd className="font-heading text-[26px] font-bold tracking-wide">{signup.member_number}</dd>
-          </div>
-          <div className="rounded-md bg-background px-3 py-2">
-            <dt className="text-[13px] text-muted-foreground">Door code</dt>
-            <dd className="font-heading text-[26px] font-bold tracking-wide">{signup.door_code}</dd>
-          </div>
-        </dl>
-      </div>
-    );
-  }
-  // While the membership record is still being created (pending, or handed to
-  // the team), the member never sees an error: they are in, with a pass that
-  // works today, and their member card follows.
-  return (
-    <div className="rounded-lg border border-ok/40 bg-ok-soft p-4 text-[15px]">
-      <p className="flex items-center gap-2 font-heading text-[22px] font-bold tracking-wide text-ok uppercase">
-        <CheckCircle2 className="size-5" aria-hidden /> You&apos;re in, {signup.name}!
-      </p>
-      <p className="mt-1">
-        Your payment went through. Use your temporary pass to start training today while we finish preparing your
-        membership card.
-      </p>
-      <div className="mt-3 rounded-md bg-background px-3 py-2">
-        <p className="text-[13px] text-muted-foreground">Temporary pass · show it at the front desk</p>
-        <p className="font-heading text-[30px] font-bold tracking-[0.15em]">{signup.temp_pass}</p>
-      </div>
-      <p className="mt-3 flex items-start gap-2 text-[14px] text-muted-foreground">
-        <Clock className="mt-0.5 size-4 shrink-0" aria-hidden />
-        {signup.status === "needs_attention"
-          ? "Our team is putting the final touches on your membership card and will be in touch today."
-          : `Your member number and door code will follow shortly (by email to ${signup.email} in a real signup).`}
-      </p>
-    </div>
   );
 }

@@ -69,8 +69,9 @@ export function checkoutSessionParams(input: {
     metadata,
     payment_intent_data: { metadata },
     expires_at: nowSeconds + CHECKOUT_LIFETIME_SECONDS,
-    success_url: `${input.origin}/demo?checkout=success`,
-    cancel_url: `${input.origin}/demo?checkout=cancelled`,
+    // Stripe fills in {CHECKOUT_SESSION_ID}: the welcome page finds the signup by it.
+    success_url: `${input.origin}/join/welcome?payment={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${input.origin}/join?checkout=cancelled`,
   };
 }
 
@@ -91,8 +92,8 @@ export function paymentFromCheckout(session: Stripe.Checkout.Session): PaymentEv
 
 export type StripeWebhookDeps = WorkerDeps & { stripe: Stripe; stripeWebhookSecret: string };
 
-/** The same results as the simulated webhook, plus events we acknowledge but don't act on. */
-export type StripeWebhookResult = WebhookResult | { status: 200; ignored: string };
+/** The same results as the simulated webhook, plus expired pages and events we acknowledge but don't act on. */
+export type StripeWebhookResult = WebhookResult | { status: 200; ignored: string } | { status: 200; expired: boolean };
 
 /**
  * Stripe's webhook. Stripe retries anything that isn't a 2xx for up to three
@@ -109,6 +110,16 @@ export async function handleStripeWebhook(
     event = deps.stripe.webhooks.constructEvent(rawBody, signature ?? "", deps.stripeWebhookSecret);
   } catch {
     return { status: 401, error: "Invalid signature" };
+  }
+
+  // An unpaid payment page Stripe has closed: the backup for our own
+  // "finish joining" timer, which usually fires first (Stripe's pages last 30
+  // minutes at least).
+  if (event.type === "checkout.session.expired") {
+    const session = event.data.object as Stripe.Checkout.Session;
+    const { data, error } = await deps.db.rpc("expire_checkout", { secret: deps.workerSecret, p_payment_ref: session.id });
+    if (error) throw new Error(`expire_checkout: ${error.message}`);
+    return { status: 200, expired: data === true };
   }
 
   // Cards are confirmed at once (completed + paid). Slower payment methods

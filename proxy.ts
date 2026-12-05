@@ -21,5 +21,5 @@ export async function proxy(request: NextRequest) {
 
 // Only the pages visitors see. The API routes don't use visitor sessions.
 export const config = {
-  matcher: ["/join", "/demo"],
+  matcher: ["/join", "/join/:path*", "/demo"],
 };

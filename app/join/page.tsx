@@ -1,127 +1,93 @@
-import { BellRing, CopyCheck, CreditCard, RefreshCw, ServerCrash, ShieldCheck } from "lucide-react";
-import { Brand } from "@/components/brand";
-import { OpenDemoForm } from "@/components/open-demo-form";
+import { JoinForm } from "@/components/join/join-form";
+import { stripeSettings } from "@/lib/config";
+import { demoArea } from "@/lib/demo";
+import { isPlanId, type PlanId } from "@/lib/signup/types";
+import { createVisitorClient } from "@/lib/supabase";
 
-const PROMISES = [
-  {
-    icon: ShieldCheck,
-    title: "No signup is lost",
-    text: "The payment is saved in our own database before the membership system is even called.",
-  },
-  {
-    icon: CopyCheck,
-    title: "No duplicates",
-    text: "A repeated webhook is recorded once, and every retry checks for an existing member first.",
-  },
-  {
-    icon: RefreshCw,
-    title: "Recovers on its own",
-    text: "A database job retries pending signups until the membership system is back. Nobody has to step in.",
-  },
-  {
-    icon: BellRing,
-    title: "You know straight away",
-    text: "The first failure raises an alert, and anything still pending after 3 minutes raises a critical one.",
-  },
+export const metadata = { title: "Join Wattlebrook Fitness" };
+
+const NEXT_STEPS = [
+  { title: "Pay the first week", text: "Weekly by direct debit after that. No joining fee." },
+  { title: "Get your door code", text: "On screen and by email the moment you've paid. Train today." },
+  { title: "Use any of the eight clubs", text: "Your code opens every Wattlebrook door, 24/7." },
 ];
 
-const STEPS = [
-  { icon: ServerCrash, title: "Take it down", text: "Switch the gym's membership system to Down, or to Flaky." },
-  { icon: CreditCard, title: "Join and pay", text: "Sign up as a new member. The payment is simulated." },
-  { icon: RefreshCw, title: "Watch it recover", text: "Switch it back Up and watch the signup finish on its own." },
-];
+export default async function JoinPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ checkout?: string; limit?: string; resume?: string }>;
+}) {
+  const { checkout, limit, resume } = await searchParams;
+  const paymentMode = stripeSettings() ? "stripe" : "simulated";
 
-export default function LandingPage() {
+  // "Finish joining" from the reminder email: the form comes back filled in.
+  let initial: { name: string; email: string; plan: PlanId } = { name: "Sam Taylor", email: "sam@example.com", plan: "standard" };
+  let resumed = false;
+  if (resume) {
+    const demo = demoArea(await createVisitorClient());
+    const previous = (await demo.current()) ? await demo.checkout(resume) : null;
+    if (previous && isPlanId(previous.plan)) {
+      initial = { name: previous.name, email: previous.email, plan: previous.plan };
+      resumed = true;
+    }
+  }
+
   return (
-    <div className="min-h-screen">
-      <header className="mx-auto max-w-6xl px-4 pt-6">
-        <Brand subtitle="Fictional gym · working demo" />
-      </header>
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
+      <div className="min-w-0">
+        <h1 className="font-heading text-[40px] leading-[1.02] tracking-tight md:text-[56px]">
+          {resumed ? "Pick up where you left off" : "Join Wattlebrook Fitness"}
+        </h1>
+        <p className="mt-3 max-w-xl text-[17px] text-muted-foreground">
+          {resumed
+            ? "Your details are filled in. Check your membership and carry on to payment."
+            : "Eight clubs across NSW, open 24/7. Choose a membership and you can train today."}
+        </p>
 
-      <main className="mx-auto max-w-6xl px-4">
-        <section className="grid items-center gap-10 py-14 md:py-20 lg:grid-cols-[1.2fr_1fr]">
-          <div>
-            <p className="font-heading text-[18px] font-semibold tracking-[0.12em] text-primary uppercase">
-              Online signup that never drops a member
-            </p>
-            <h1 className="mt-3 font-heading text-[44px] leading-[0.95] font-bold tracking-tight uppercase md:text-[68px]">
-              A gym signup that survives a system outage
-            </h1>
-            <p className="mt-5 max-w-xl text-[18px] text-muted-foreground">
-              A new member pays, but the membership system is down. Take it down yourself, sign up, and watch the
-              signup wait safely, recover on its own and raise alerts.
-            </p>
-            <div className="mt-8">
-              <OpenDemoForm />
-              <p className="mt-3 max-w-xl text-[14px] text-muted-foreground">
-                No sign-up needed: your own private session for 24 hours. No card is ever asked for. Please use made-up
-                names and emails.
-              </p>
-            </div>
-          </div>
+        {checkout === "cancelled" && (
+          <p role="status" className="mt-6 border-l-2 border-warning bg-warning-soft px-4 py-3 text-[15px] text-warning">
+            You left the payment page. Nothing was charged. Your details are kept below whenever you&apos;re ready.
+          </p>
+        )}
+        {limit && (
+          <p role="alert" className="mt-6 border-l-2 border-critical bg-critical-soft px-4 py-3 text-[15px] text-critical">
+            This network has opened the most demo sessions allowed today. Please come back tomorrow.
+          </p>
+        )}
 
-          <ol className="grid gap-3" aria-label="How to try it">
-            {STEPS.map(({ icon: Icon, title, text }, index) => (
-              <li
-                key={title}
-                className="flex animate-in items-start gap-4 rounded-xl border border-border bg-card p-5 duration-300 fade-in slide-in-from-bottom-2"
-                style={{ animationDelay: `${index * 80}ms`, animationFillMode: "both" }}
-              >
-                <span className="grid size-11 shrink-0 place-items-center rounded-md bg-raised font-heading text-[22px] font-bold text-primary">
-                  {index + 1}
-                </span>
+        <div className="mt-8">
+          <JoinForm initial={initial} paymentMode={paymentMode} />
+        </div>
+      </div>
+
+      <aside className="grid content-start gap-6 lg:pt-3" aria-labelledby="next-h">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a static file with its own sizes, like the site */}
+        <img
+          src="/assets/img/photo-f174898454-960.webp"
+          srcSet="/assets/img/photo-f174898454-500.webp 500w, /assets/img/photo-f174898454-960.webp 960w"
+          sizes="(max-width: 1023px) 100vw, 380px"
+          width={960}
+          height={636}
+          alt="A bright room of weight machines on a pale wooden floor"
+          className="aspect-[3/2] w-full object-cover max-lg:hidden"
+        />
+        <div>
+          <h2 id="next-h" className="font-heading text-[22px]">
+            What happens next
+          </h2>
+          <ol className="mt-3 grid gap-3">
+            {NEXT_STEPS.map((step, index) => (
+              <li key={step.title} className="grid grid-cols-[2rem_1fr] gap-x-2 border-t border-border pt-3">
+                <span className="font-heading text-[18px] text-muted-foreground tabular-nums">{index + 1}</span>
                 <span>
-                  <span className="flex items-center gap-2 font-heading text-[22px] font-bold tracking-wide uppercase">
-                    <Icon className="size-5 text-primary" aria-hidden /> {title}
-                  </span>
-                  <span className="mt-1 block text-[15px] text-muted-foreground">{text}</span>
+                  <span className="block text-[15px] font-medium">{step.title}</span>
+                  <span className="block text-[14px] text-muted-foreground">{step.text}</span>
                 </span>
               </li>
             ))}
           </ol>
-        </section>
-
-        <section aria-labelledby="promises" className="border-t border-border py-14">
-          <h2 id="promises" className="font-heading text-[32px] font-bold tracking-wide uppercase md:text-[40px]">
-            Four promises, all tested
-          </h2>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {PROMISES.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="rounded-xl border border-border bg-card p-6">
-                <span className="grid size-11 place-items-center rounded-md bg-primary text-primary-foreground" aria-hidden>
-                  <Icon className="size-5" />
-                </span>
-                <h3 className="mt-4 font-heading text-[22px] font-bold tracking-wide uppercase">{title}</h3>
-                <p className="mt-1 text-[15px] text-muted-foreground">{text}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="mb-14 grid gap-6 rounded-xl bg-primary p-8 text-primary-foreground md:grid-cols-[1fr_auto] md:items-center md:p-10">
-          <div>
-            <h2 className="font-heading text-[32px] leading-none font-bold tracking-wide uppercase md:text-[40px]">
-              Break it yourself
-            </h2>
-            <p className="mt-2 max-w-xl text-[16px] font-medium">
-              Every visitor gets their own private membership system to take down. Nothing you do affects anyone else.
-            </p>
-          </div>
-          <div className="[&_button]:bg-background [&_button]:text-foreground [&_button:hover]:bg-raised">
-            <OpenDemoForm />
-          </div>
-        </section>
-      </main>
-
-      <footer className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 border-t border-border px-4 py-8 text-[14px] text-muted-foreground">
-        <span>Wattlebrook Fitness is fictional. Payments are simulated.</span>
-        <a
-          href="https://workwithzeki.vercel.app"
-          className="cursor-pointer font-semibold text-primary underline-offset-4 transition-colors duration-200 hover:text-primary-hover hover:underline"
-        >
-          Built by Zeki
-        </a>
-      </footer>
+        </div>
+      </aside>
     </div>
   );
 }

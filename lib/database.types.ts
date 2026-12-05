@@ -31,6 +31,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"checkouts": {
+                  Row: {
+                    "amount_cents": number,"created_at": string,"email": string,"follow_up_at": string,"follow_up_sent_at": string | null,"id": string,"name": string,"paid_at": string | null,"payment_ref": string,"plan": string,"sandbox_id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"created_at"?: string,"email": string,"follow_up_at": string,"follow_up_sent_at"?: string | null,"id"?: string,"name": string,"paid_at"?: string | null,"payment_ref": string,"plan": string,"sandbox_id": string,"status"?: string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"created_at"?: string,"email"?: string,"follow_up_at"?: string,"follow_up_sent_at"?: string | null,"id"?: string,"name"?: string,"paid_at"?: string | null,"payment_ref"?: string,"plan"?: string,"sandbox_id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "checkouts_sandbox_id_fkey"
+      columns: ["sandbox_id"]
+isOneToOne: false
+      referencedRelation: "sandboxes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"events": {
                   Row: {
                     "created_at": string,"detail": string,"id": number,"kind": string,"sandbox_id": string,"signup_id": string | null
@@ -74,6 +94,38 @@ isOneToOne: false
       columns: ["sandbox_id"]
 isOneToOne: false
       referencedRelation: "sandboxes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"outbox": {
+                  Row: {
+                    "body": string,"checkout_id": string | null,"created_at": string,"id": number,"kind": string,"sandbox_id": string,"signup_id": string | null,"subject": string,"to_email": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"checkout_id"?: string | null,"created_at"?: string,"id"?: never,"kind": string,"sandbox_id": string,"signup_id"?: string | null,"subject": string,"to_email": string
+                  }
+                  Update: {
+                    "body"?: string,"checkout_id"?: string | null,"created_at"?: string,"id"?: never,"kind"?: string,"sandbox_id"?: string,"signup_id"?: string | null,"subject"?: string,"to_email"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "outbox_checkout_id_fkey"
+      columns: ["checkout_id"]
+isOneToOne: false
+      referencedRelation: "checkouts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "outbox_sandbox_id_fkey"
+      columns: ["sandbox_id"]
+isOneToOne: false
+      referencedRelation: "sandboxes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "outbox_signup_id_fkey"
+      columns: ["signup_id"]
+isOneToOne: false
+      referencedRelation: "signups"
       referencedColumns: ["id"]
     }
                   ]
@@ -205,6 +257,18 @@ isOneToOne: false
 "current_sandbox_id":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"duration_text":
+{ Args: { "seconds": number }; Returns: string
+                           },
+"email_follow_up":
+{ Args: { "c": Omit<Database["gym"]['Tables']["checkouts"]['Row'], Database["gym"]['Tables']["checkouts"]['ComputedFields']>,"reason": string }; Returns: undefined
+                           },
+"email_signup":
+{ Args: { "p_kind": string,"s": Omit<Database["gym"]['Tables']["signups"]['Row'], Database["gym"]['Tables']["signups"]['ComputedFields']> }; Returns: undefined
+                           },
+"expire_checkout":
+{ Args: { "p_payment_ref": string,"secret": string }; Returns: boolean
+                           },
 "finish_attempt":
 { Args: { "p_door_code"?: string,"p_error"?: string,"p_member_number"?: string,"p_outcome": string,"p_signup_id": string,"secret": string }; Returns: {
               "amount_cents": number,
@@ -274,6 +338,9 @@ isOneToOne: false
 "membership_mode":
 { Args: { "p_sandbox_id": string,"secret": string }; Returns: string
                            },
+"money":
+{ Args: { "cents": number }; Returns: string
+                           },
 "open_sandbox":
 { Args: { "daily_limit": number,"ip_hash": string }; Returns: {
               "created_at": string,
@@ -288,6 +355,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"queue_email":
+{ Args: { "p_body": string,"p_checkout_id": string,"p_kind": string,"p_sandbox_id": string,"p_signup_id": string,"p_subject": string,"p_to": string }; Returns: undefined
+                           },
 "raise_stale_alerts":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -298,6 +368,9 @@ isOneToOne: false
                            },
 "require_secret":
 { Args: { "given": string,"setting_name": string }; Returns: undefined
+                           },
+"send_due_follow_ups":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "set_membership_mode":
 { Args: { "mode": string }; Returns: {
@@ -310,6 +383,27 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "sandboxes"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"start_checkout":
+{ Args: { "p_amount_cents": number,"p_email": string,"p_name": string,"p_payment_ref": string,"p_plan": string }; Returns: {
+              "amount_cents": number,
+"created_at": string,
+"email": string,
+"follow_up_at": string,
+"follow_up_sent_at": string | null,
+"id": string,
+"name": string,
+"paid_at": string | null,
+"payment_ref": string,
+"plan": string,
+"sandbox_id": string,
+"status": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "checkouts"
         isOneToOne: true
         isSetofReturn: false
       } }

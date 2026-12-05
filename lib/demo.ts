@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import type { GymSupabaseClient, MembershipMode } from "@/lib/signup/types";
+import type { GymSupabaseClient, MembershipMode, PlanId } from "@/lib/signup/types";
 
 // The visitor's side: their private demo session and what they can see in it.
 // Everything here runs as the visitor, so row-level security limits it to
@@ -86,6 +86,44 @@ export function demoArea(supabase: GymSupabaseClient) {
       return count ?? 0;
     },
 
+    /**
+     * The member pressed "Continue to payment": records the checkout and starts
+     * the "finish joining" timer. `paymentRef` is the ID the payment webhook will carry.
+     */
+    async startCheckout(input: { name: string; email: string; plan: PlanId; amountCents: number; paymentRef: string }) {
+      const { data, error } = await db.rpc("start_checkout", {
+        p_name: input.name,
+        p_email: input.email,
+        p_plan: input.plan,
+        p_amount_cents: input.amountCents,
+        p_payment_ref: input.paymentRef,
+      });
+      if (error?.message === "checkout_limit_reached") return "limit_reached" as const;
+      if (error || !data) throw new Error(`start_checkout: ${error?.message ?? "no row"}`);
+      return data;
+    },
+
+    async checkout(id: string) {
+      if (!UUID.test(id)) return null;
+      const { data, error } = await db.from("checkouts").select("*").eq("id", id).maybeSingle();
+      if (error) throw new Error(`checkouts: ${error.message}`);
+      return data;
+    },
+
+    /** The signup a payment created, once its webhook has arrived. */
+    async signupByPayment(paymentId: string) {
+      const { data, error } = await db.from("signups").select("*").eq("payment_id", paymentId).maybeSingle();
+      if (error) throw new Error(`signups: ${error.message}`);
+      return data;
+    },
+
+    /** Every email this demo session would have sent, newest first. */
+    async outbox() {
+      const { data, error } = await db.from("outbox").select("*").order("id", { ascending: false }).limit(30);
+      if (error) throw new Error(`outbox: ${error.message}`);
+      return data ?? [];
+    },
+
     async signup(id: string) {
       const { data, error } = await db.from("signups").select("*").eq("id", id).maybeSingle();
       if (error) throw new Error(`signups: ${error.message}`);
@@ -93,6 +131,8 @@ export function demoArea(supabase: GymSupabaseClient) {
     },
   };
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function toSession(row: { id: string; expires_at: string; membership_mode: string }): DemoSession {
   return { id: row.id, expiresAt: new Date(row.expires_at), membershipMode: row.membership_mode as MembershipMode };
