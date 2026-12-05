@@ -25,12 +25,13 @@ export function JoinForm({
     <form action={formAction} className="grid gap-7">
       <fieldset className="grid gap-2">
         <legend className="mb-2 text-[15px] font-medium">Choose your membership</legend>
-        {PLAN_IDS.map((id) => {
+        {PLAN_IDS.map((id, index) => {
           const selected = plan === id;
           return (
             <label
               key={id}
-              className={`relative grid cursor-pointer grid-cols-[1fr_auto] items-start gap-x-4 gap-y-0.5 border px-4 py-3.5 transition-[border-color,background-color,transform] duration-100 ease-out select-none active:scale-[0.99] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-foreground ${
+              style={{ "--i": index } as React.CSSProperties}
+              className={`m-plan relative grid cursor-pointer grid-cols-[1fr_auto] items-start gap-x-4 gap-y-0.5 border px-4 py-3.5 transition-[border-color,background-color,scale] duration-100 ease-out select-none active:scale-[0.99] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-foreground ${
                 selected ? "border-foreground bg-card" : "border-border hover:border-muted-foreground"
               }`}
             >
@@ -44,12 +45,12 @@ export function JoinForm({
               />
               <span className="flex items-center gap-2 font-heading text-[20px] leading-tight">
                 <span
-                  className={`grid size-5 shrink-0 place-items-center border ${
+                  className={`grid size-5 shrink-0 place-items-center border transition-[background-color,border-color] duration-150 ease-out ${
                     selected ? "border-foreground bg-foreground text-background" : "border-muted-foreground"
                   }`}
                   aria-hidden
                 >
-                  {selected && <Check className="size-3.5" strokeWidth={3} />}
+                  {selected && <Check className="m-pop size-3.5" strokeWidth={3} />}
                 </span>
                 {PLANS[id].label}
               </span>
@@ -115,7 +116,7 @@ export function JoinForm({
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex min-h-14 w-full items-center justify-center gap-2 bg-primary px-6 text-[17px] font-medium text-primary-foreground transition-[background-color,transform] duration-100 ease-out hover:bg-primary-hover active:scale-[0.98] disabled:opacity-80 sm:w-auto sm:justify-self-start"
+          className="inline-flex min-h-14 w-full items-center justify-center gap-2 bg-primary px-6 text-[17px] font-medium text-primary-foreground transition-[background-color,scale] duration-100 ease-out hover:bg-primary-hover active:scale-[0.98] disabled:opacity-80 sm:w-auto sm:justify-self-start"
         >
           {pending ? (
             <>
