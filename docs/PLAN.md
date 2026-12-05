@@ -145,3 +145,11 @@ branches. Every later phase goes through a branch and pull request.
 | 2026-12-05 | No count-up on the staff tiles, no scroll effects on the gym site, no motion on frequent controls beyond the existing press | The tiles are numbers people read; the gym site already has its entrance; frequent controls would feel slow |
 | 2026-12-05 | Press feedback now transitions `scale`, not `transform` | Tailwind 4's `active:scale-*` sets the `scale` property, so the old transition snapped instead of easing |
 | 2026-12-05 | Reduced motion keeps fades and drops all movement and growth | Changes stay noticeable without anything sliding or scaling |
+| 2026-12-06 | Four 21st.dev components rebuilt for the gym homepage in plain CSS and JS (`public/assets/home/`), not pasted as React | The gym site is static HTML; rebuilding keeps it fast and in the olive-on-bone look |
+| 2026-12-06 | Hero: the photo opens from a framed card to full screen on scroll, the headline parts left and right | One strong, photo-led moment instead of a static block |
+| 2026-12-06 | A two-row ticker under the hero (facts one way, the eight clubs the other), faster while scrolling | Adds energy that suits a gym; it repeats facts already on the page, so it's hidden from screen readers |
+| 2026-12-06 | The inside photos scattered around the words with their own drift; a swipe strip under 900px | Breaks the flat grid without adding new content |
+| 2026-12-06 | Memberships get an "A week / A fortnight" switch with rolling digits | Fortnightly prices are how many Australian gyms quote; the switch is display only, billing stays weekly |
+| 2026-12-06 | Scroll-linked motion uses CSS scroll-driven animations only; other browsers and reduced motion get the finished layout | No scroll-jacking script, and nothing breaks where it isn't supported |
+| 2026-12-06 | Shaders, 3D carousels, map cards, testimonials and before-and-after sliders left out | Wrong tone for a local gym, or they'd need fake reviews or a map provider |
+| 2026-12-06 | Club hours stack day over time from 1024 to 1279px | The half-width club card squeezed "6am to 9pm" onto three lines |
