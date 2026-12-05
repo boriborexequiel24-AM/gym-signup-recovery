@@ -76,6 +76,15 @@
   --critical-soft: rgb(158 31 31 / 0.09);
   --info: #1d4a80;
   --info-soft: rgb(29 74 128 / 0.09);
+
+  /* Motion (the animate skill's curves). Strong ease-out for things arriving,
+     ease-in-out for things moving on screen, the iOS sheet curve for the
+     phone drawer. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Lets an accordion animate to its natural height (Chromium; others snap). */
+  interpolate-size: allow-keywords;
 }
 
 body {
@@ -115,12 +124,283 @@ summary {
   outline-offset: 2px;
 }
 
+/*
+ * Motion. Three rules hold it together:
+ * - Live updates (a new email, a new log line, a status change) animate only
+ *   after the page has settled: components/live-motion.tsx sets
+ *   html[data-live] two frames after each page load, and @starting-style is
+ *   gated on it. So a dashboard never animates every row on first load, only
+ *   what changes while you watch.
+ * - Rare moments (the welcome page, the plan cards) use keyframes that play
+ *   once, on load.
+ * - transform and opacity only, except the accordion's height, which has no
+ *   transform equivalent.
+ */
+
+/* Something new arrives in a list: drops in from just above. */
+.m-arrive {
+  transition:
+    opacity 320ms var(--ease-out),
+    translate 320ms var(--ease-out);
+}
+@starting-style {
+  html[data-live] .m-arrive {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+/* A row whose state just changed: a soft wash in its status colour that
+   fades out. The colour comes from --flash on the row. */
+.m-changed {
+  transition: background-color 1600ms var(--ease-out);
+}
+@starting-style {
+  html[data-live] .m-changed {
+    background-color: var(--flash, var(--raised));
+  }
+}
+
+/* Text that was swapped: a quick cross-fade in. */
+.m-fade {
+  transition: opacity 240ms var(--ease-out);
+}
+@starting-style {
+  html[data-live] .m-fade {
+    opacity: 0;
+  }
+}
+
+/* A number that changed: the new value rises into place. */
+.m-tick {
+  display: inline-block;
+  transition:
+    opacity 220ms var(--ease-out),
+    translate 220ms var(--ease-out);
+}
+@starting-style {
+  html[data-live] .m-tick {
+    opacity: 0;
+    translate: 0 40%;
+  }
+}
+
+/* A badge or mark that appears: pops from slightly small. */
+.m-pop {
+  transition:
+    opacity 200ms var(--ease-out),
+    scale 200ms var(--ease-out);
+}
+@starting-style {
+  html[data-live] .m-pop {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* A new bar in the health strip grows up from its baseline. */
+.m-grow {
+  transform-origin: 50% 100%;
+  transition:
+    opacity 240ms var(--ease-out),
+    scale 240ms var(--ease-out);
+}
+@starting-style {
+  html[data-live] .m-grow {
+    opacity: 0;
+    scale: 1 0.2;
+  }
+}
+
+/* Accordions open and close to their natural height. */
+.m-accordion::details-content {
+  block-size: 0;
+  opacity: 0;
+  overflow-y: clip;
+  transition:
+    block-size 260ms var(--ease-out),
+    opacity 200ms var(--ease-out),
+    content-visibility 260ms allow-discrete;
+}
+.m-accordion[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
+/* The demo controls. On a phone a bottom sheet that slides up from the edge;
+   on a wide screen a panel that grows out of its button's corner. Always in
+   the page, so closing can animate too; inert and hidden once closed. */
+.demo-panel[data-motion] {
+  transition:
+    translate 420ms var(--ease-drawer),
+    visibility 420ms;
+}
+.demo-panel[data-open="false"] {
+  translate: 0 100%;
+  visibility: hidden;
+}
+@media (min-width: 1024px) {
+  .demo-panel {
+    transform-origin: 100% calc(100% + 3rem);
+  }
+  .demo-panel[data-motion] {
+    transition:
+      opacity 220ms var(--ease-out),
+      scale 220ms var(--ease-out),
+      translate 220ms var(--ease-out),
+      visibility 220ms;
+  }
+  .demo-panel[data-open="false"] {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 8px;
+  }
+}
+
+/* Rare moments, played once on load. */
+@keyframes m-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes m-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes m-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes m-reel {
+  from {
+    opacity: 0;
+    translate: 0 105%;
+  }
+}
+@keyframes m-settle {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+@keyframes m-sweep {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 250% 0;
+  }
+}
+
+/* A page's blocks rise in one after another. --i is each child's place. */
+.m-stagger > * {
+  animation: m-rise 560ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.m-stagger > :nth-child(2) { --i: 1; }
+.m-stagger > :nth-child(3) { --i: 2; }
+.m-stagger > :nth-child(4) { --i: 3; }
+.m-stagger > :nth-child(5) { --i: 4; }
+.m-stagger > :nth-child(6) { --i: 5; }
+.m-stagger > :nth-child(7) { --i: 6; }
+.m-stagger > :nth-child(n + 8) { --i: 7; }
+
+/* The plan cards come in as one group, 50ms apart (--i set inline). */
+.m-plan {
+  animation: m-rise 480ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 50ms + 60ms);
+}
+
+/* The "Payment received" tick draws itself. */
+.m-draw path,
+.m-draw polyline {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: m-draw 440ms var(--ease-out) 180ms forwards;
+}
+
+/* Member number and door code: each digit rolls up into its slot. The real
+   text underneath stays selectable; the rolling copy on top ignores the
+   pointer. */
+.m-reel-wrap {
+  position: relative;
+  display: inline-block;
+}
+.m-reel-text {
+  color: transparent;
+}
+.m-reel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: clip;
+  overflow-clip-margin: 0.1em;
+  pointer-events: none;
+  user-select: none;
+}
+.m-reel > span {
+  display: inline-block;
+  animation: m-reel 520ms var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 45ms + 420ms);
+}
+
+/* The temporary pass settles in, with a thin bar under it that keeps moving
+   while the membership is still being finished. */
+.m-settle {
+  animation: m-settle 420ms var(--ease-out) both;
+  animation-delay: 280ms;
+}
+.m-sweep {
+  position: relative;
+  height: 2px;
+  overflow: clip;
+  background: var(--border);
+}
+.m-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: var(--pending);
+  animation: m-sweep 1600ms linear infinite;
+}
+
+/* Reduced motion: gentler, not none. Nothing moves or grows; things still
+   fade, so changes stay easy to notice. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .m-stagger > *,
+  .m-plan,
+  .m-reel > span,
+  .m-settle {
+    animation-name: m-fade-in;
+  }
+  .m-draw path,
+  .m-draw polyline {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .m-sweep::after {
+    width: 100%;
+    animation: m-fade-in 1600ms ease-in-out infinite alternate;
+  }
+  .m-arrive,
+  .m-tick,
+  .m-pop,
+  .m-grow {
+    translate: none !important;
+    scale: none !important;
+  }
+  .demo-panel[data-open="false"] {
+    translate: none;
+    scale: none;
+    opacity: 0;
+  }
+  .demo-panel[data-motion] {
+    transition:
+      opacity 200ms var(--ease-out),
+      visibility 200ms;
   }
 }

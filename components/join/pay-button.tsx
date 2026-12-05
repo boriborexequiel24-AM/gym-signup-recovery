@@ -10,7 +10,7 @@ export function PayButton({ label }: { label: string }) {
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex min-h-14 w-full items-center justify-center gap-2 bg-primary px-6 text-[17px] font-medium text-primary-foreground transition-[background-color,transform] duration-100 ease-out hover:bg-primary-hover active:scale-[0.98] disabled:opacity-80"
+      className="inline-flex min-h-14 w-full items-center justify-center gap-2 bg-primary px-6 text-[17px] font-medium text-primary-foreground transition-[background-color,scale] duration-100 ease-out hover:bg-primary-hover active:scale-[0.98] disabled:opacity-80"
     >
       {pending ? (
         <>
