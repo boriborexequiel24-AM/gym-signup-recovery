@@ -11,7 +11,8 @@ const PLAN_IDS = Object.keys(PLANS) as PlanId[];
 const INPUT =
   "h-12 rounded-md border border-border bg-background px-3 text-[16px] text-foreground transition-colors duration-200 placeholder:text-muted-foreground hover:border-muted-foreground";
 
-export function SignupForm() {
+export function SignupForm({ paymentMode }: { paymentMode: "stripe" | "simulated" }) {
+  const stripe = paymentMode === "stripe";
   const [state, formAction, pending] = useActionState<SignUpState, FormData>(signUp, {});
   const [plan, setPlan] = useState<PlanId>("standard");
 
@@ -79,12 +80,20 @@ export function SignupForm() {
       >
         {pending ? (
           <>
-            <LoaderCircle className="size-5 animate-spin" aria-hidden /> Processing payment
+            <LoaderCircle className="size-5 animate-spin" aria-hidden /> {stripe ? "Opening payment" : "Processing payment"}
           </>
+        ) : stripe ? (
+          `Continue to payment: ${formatAud(PLANS[plan].weeklyCents)}`
         ) : (
           `Join and pay ${formatAud(PLANS[plan].weeklyCents)} (test)`
         )}
       </Button>
+      {stripe && (
+        <p className="text-[13px] text-muted-foreground">
+          Stripe test mode, so no real money moves. Pay with card 4242 4242 4242 4242, any future expiry date and any
+          CVC.
+        </p>
+      )}
       {state.error && (
         <p role="alert" className="rounded-md bg-critical-soft px-3 py-2 text-[15px] font-semibold text-critical">
           {state.error}

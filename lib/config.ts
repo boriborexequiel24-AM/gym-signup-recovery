@@ -1,4 +1,5 @@
 import "server-only";
+import { parseStripeSettings, type StripeSettings } from "@/lib/signup/stripe";
 
 /** Reads a required setting from the environment. See .env.example. */
 function required(name: string): string {
@@ -24,6 +25,11 @@ export function secrets() {
     membershipSecret: required("MEMBERSHIP_SECRET"),
     ipHashSalt: required("IP_HASH_SALT"),
   };
+}
+
+/** Stripe test-mode keys, or null when the demo uses its simulated payment. */
+export function stripeSettings(): StripeSettings | null {
+  return parseStripeSettings(process.env);
 }
 
 export function sessionsPerNetworkPerDay(): number {

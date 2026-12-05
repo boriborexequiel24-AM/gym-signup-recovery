@@ -15,6 +15,7 @@ import { replayWebhook, setMembershipMode } from "@/app/actions";
 import { Brand } from "@/components/brand";
 import { AutoRefresh } from "@/components/demo/auto-refresh";
 import { SignupForm } from "@/components/demo/signup-form";
+import { stripeSettings } from "@/lib/config";
 import { demoArea } from "@/lib/demo";
 import { timeAgo, timeUntil } from "@/lib/format";
 import { formatAud, PLANS, isPlanId, type Alert, type MembershipMode, type Signup } from "@/lib/signup/types";
@@ -58,10 +59,12 @@ const ALERT_LOOK: Record<string, { label: string; icon: LucideIcon; style: strin
   critical: { label: "Critical", icon: Siren, style: "border-critical/40 bg-critical-soft text-critical" },
 };
 
-export default async function DemoPage() {
+export default async function DemoPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
   const demo = demoArea(await createVisitorClient());
   const session = await demo.current();
   if (!session) redirect("/");
+  const { checkout } = await searchParams;
+  const paymentMode = stripeSettings() ? "stripe" : "simulated";
   const { signups, events, alerts, members, readAt: now } = await demo.snapshot();
   const latest = signups[0];
   const mode = MODES.find((m) => m.id === session.membershipMode) ?? MODES[0];
@@ -85,6 +88,16 @@ export default async function DemoPage() {
       </header>
 
       <main className="mx-auto grid max-w-6xl gap-5 px-4 py-6 lg:grid-cols-12">
+        {checkout === "success" && (
+          <p role="status" className="rounded-xl bg-ok-soft px-5 py-3 text-[15px] font-semibold text-ok lg:col-span-12">
+            Payment received on Stripe. The new membership is being set up below, and this page updates on its own.
+          </p>
+        )}
+        {checkout === "cancelled" && (
+          <p role="status" className="rounded-xl bg-warning-soft px-5 py-3 text-[15px] font-semibold text-warning lg:col-span-12">
+            Payment cancelled on Stripe. Nothing was charged and no signup was recorded.
+          </p>
+        )}
         <section className="rounded-xl border-l-4 border-primary bg-card px-5 py-4 text-[15px] lg:col-span-12">
           <strong className="font-heading text-[18px] tracking-wide text-primary uppercase">Try it:</strong> take the
           membership system <strong>Down</strong>, join below, and watch the signup wait safely. Switch it back{" "}
@@ -120,8 +133,16 @@ export default async function DemoPage() {
             </p>
           </Card>
 
-          <Card step="2" title="Join Wattlebrook" subtitle="Payment is simulated, exactly like a Stripe webhook.">
-            <SignupForm />
+          <Card
+            step="2"
+            title="Join Wattlebrook"
+            subtitle={
+              paymentMode === "stripe"
+                ? "Pay on Stripe's test Checkout page. Stripe then calls our webhook."
+                : "Payment is simulated, exactly like a Stripe webhook."
+            }
+          >
+            <SignupForm paymentMode={paymentMode} />
           </Card>
 
           <Card step="3" title="What the member sees" subtitle="The member never sees an error. Only the team does.">

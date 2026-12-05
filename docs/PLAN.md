@@ -87,3 +87,10 @@ branches. Every later phase goes through a branch and pull request.
 | 2026-12-05 | Shared Supabase project, `gym` schema only | Free plan limit, and the code already assumes it |
 | 2026-12-05 | Local Supabase ports moved from 553xx to 443xx | Windows reserved 55252 to 55351, so Docker couldn't bind them and every test failed |
 | 2026-12-05 | First commit straight to `main`, later phases by pull request | A repo needs a first commit before it can have branches |
+| 2026-12-05 | One-off first-week Stripe payment, not a subscription | A public demo would pile up test subscriptions that renew forever; the recovery logic is the same |
+| 2026-12-05 | The Checkout session ID is the payment ID | It's unique per signup and present on every Checkout event |
+| 2026-12-05 | Live Stripe keys are refused in code | The public demo must never be able to take a real payment |
+| 2026-12-05 | Stripe webhook: database errors return 500, unfixable cases return 200 | Stripe retries non-2xx for three days, which is what we want only when a retry can help |
+| 2026-12-05 | Wrong amount, currency or plan returns 400 and saves nothing | Stripe signed it, so it means a setup mistake; the failed delivery shows in Stripe's dashboard |
+| 2026-12-05 | Signup limit checked before opening Checkout too | Nobody should pay on Stripe for a signup the demo would refuse |
+| 2026-12-05 | "Replay webhook" stays simulated, also for Stripe payments | It shows a repeated delivery being ignored; real resends come from Stripe's dashboard |

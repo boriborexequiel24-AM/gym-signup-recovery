@@ -79,6 +79,13 @@ export function demoArea(supabase: GymSupabaseClient) {
       };
     },
 
+    /** How many signups this demo session has made (the database caps it at 25). */
+    async signupCount(): Promise<number> {
+      const { count, error } = await db.from("signups").select("id", { count: "exact", head: true });
+      if (error) throw new Error(`signups: ${error.message}`);
+      return count ?? 0;
+    },
+
     async signup(id: string) {
       const { data, error } = await db.from("signups").select("*").eq("id", id).maybeSingle();
       if (error) throw new Error(`signups: ${error.message}`);

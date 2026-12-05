@@ -9,13 +9,13 @@ A working demo of an online gym signup that survives a membership system outage.
 
 **[Try the live demo]([LIVE_URL])**. Take the membership system down yourself, sign up, and watch it wait, retry and recover.
 
-> Built by [Zeki](https://workwithzeki.vercel.app) as a working demo for a job application. Wattlebrook Fitness is fictional, payments are simulated, and every visitor gets a private session that resets after 24 hours.
+> Built by [Zeki](https://workwithzeki.vercel.app) as a working demo for a job application. Wattlebrook Fitness is fictional, payments run in Stripe test mode (no real money moves), and every visitor gets a private session that resets after 24 hours.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    M[Member] -->|joins and pays| P[Payment provider<br/>simulated, Stripe in production]
+    M[Member] -->|joins and pays| P[Stripe Checkout<br/>test mode]
     P -->|signed webhook| W[Webhook endpoint]
     W -->|1. save signup first<br/>unique payment ID| DB[(Supabase<br/>source of truth)]
     W -->|2. check, then create| MS[Membership system<br/>fake: up / down / flaky]
@@ -26,7 +26,7 @@ flowchart LR
     CRON -->|still pending after 3 min| DB
 ```
 
-1. **The payment webhook saves the signup before anything else.** Our own database is the source of truth, not the membership system. The payment ID is unique, so a webhook delivered twice, or twice at the same moment, is recorded once.
+1. **The payment webhook saves the signup before anything else.** The member pays on Stripe's hosted Checkout page, and Stripe calls our webhook, which checks Stripe's signature. Our own database is the source of truth, not the membership system. The Checkout session ID is unique, so a webhook delivered twice, or twice at the same moment, is recorded once.
 2. **It tries to create the member straight away.** If the membership system is up, the member gets their member number and door code in a couple of seconds.
 3. **If it's down, the member never notices.** They see "You're in!" with a temporary pass they can use at the front desk straight away, and their member number follows once the record is created. The outage only shows up for the team, in alerts.
 4. **A database job wakes the retry worker every minute** while anything is due. Waits between tries grow from 1 to 2, 4, then 8 minutes.
@@ -45,6 +45,9 @@ flowchart LR
 | Two workers run at once | Each signup is leased for 60 seconds and locked rows are skipped, so only one works on it. |
 | Down for a long time | After 8 attempts the signup is marked "needs attention" with a critical alert. The member keeps their working pass and is told the team will be in touch today. |
 | Forged "payment succeeded" call | Rejected: every webhook must carry a valid signature. |
+| Database error while saving a Stripe payment | The webhook fails, and Stripe delivers it again (it retries for up to three days). Nothing is lost. |
+| Payment for a demo session that has expired | Acknowledged, so Stripe stops retrying something a retry can't fix. |
+| A Checkout session that doesn't match a plan (wrong amount or currency) | Refused and never saved. Stripe shows the failed delivery in its dashboard. |
 | n8n or Slack unreachable | The alert is still recorded and shown. Forwarding never blocks or fails anything. |
 
 ## Design decisions
@@ -55,9 +58,11 @@ flowchart LR
 - **No admin keys in the app.** Visitors use anonymous Supabase sessions with row-level security. Server code without a visitor (webhook, worker, membership API) uses the public key plus a shared secret that unlocks only the few database functions it needs.
 - **The fake membership system doesn't stop duplicates on its own,** like most real membership software. Preventing them is our job.
 
+- **Stripe test mode only.** The app refuses live Stripe keys, so the public demo can never take a real payment. Without Stripe keys it falls back to a simulated payment that goes through the same code.
+
 ### What changes in production
 
-- Stripe Checkout and Stripe's webhook signature check in place of the simulated payment.
+- Stripe live keys, and a recurring subscription instead of the demo's one-off first-week payment (one-off payments stop a public demo piling up test subscriptions that renew forever).
 - The gym's real membership API, or a browser automation where it has no API, behind the same "check, then create" client.
 - Real emails or SMS for the temporary pass and access details.
 - A 30-minute stale threshold, and alerts routed by severity.
@@ -71,7 +76,7 @@ flowchart LR
 
 ## Tests
 
-11 tests run against a real local Supabase (Postgres, auth, row-level security) with this repo's migrations. They cover: invalid signatures, repeated and simultaneous webhooks, recovery after an outage, no early retries, the stale alert firing once, giving up after 8 attempts, the flaky case with no duplicate, one worker per signup, wrong secrets, and visitors' data staying private. GitHub Actions runs them on every push, with typecheck, lint and a production build.
+21 tests run against a real local Supabase (Postgres, auth, row-level security) with this repo's migrations. Stripe webhooks are signed offline with Stripe's own SDK, so no Stripe account is needed. They cover: invalid signatures, repeated and simultaneous webhooks (simulated and Stripe), paid and unpaid Checkout sessions, wrong amounts or currencies, live Stripe keys being refused, recovery after an outage, no early retries, the stale alert firing once, giving up after 8 attempts, the flaky case with no duplicate, one worker per signup, wrong secrets, and visitors' data staying private. GitHub Actions runs them on every push, with typecheck, lint and a production build.
 
 ```bash
 npm run db:start
@@ -99,12 +104,21 @@ npm run dev
 
 Open http://localhost:3000. The database job reaches your dev server at `host.docker.internal:3000`.
 
+To pay through Stripe locally (optional), add your Stripe test secret key as `STRIPE_SECRET_KEY`, then forward Stripe's webhooks to your dev server with the [Stripe CLI](https://docs.stripe.com/stripe-cli):
+
+```bash
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
+```
+
+It prints a `whsec_...` signing secret: put it in `STRIPE_WEBHOOK_SECRET` and restart `npm run dev`. Pay with test card `4242 4242 4242 4242`, any future expiry and any CVC.
+
 ## Project layout
 
 | Path | What's in it |
 |---|---|
 | `supabase/migrations/` | Tables, row-level security, the secret-checked functions, and the background jobs |
 | `lib/signup/worker.ts` | Payment webhook handling and the retry worker |
+| `lib/signup/stripe.ts` | Stripe Checkout page settings and Stripe's webhook |
 | `lib/signup/membership.ts` | The fake membership system and the client that talks to it |
 | `app/api/` | Webhook, retry worker and fake membership API endpoints |
 | `app/demo/` | The demo page |
@@ -113,4 +127,4 @@ Open http://localhost:3000. The database job reaches your dev server at `host.do
 
 ## Built with
 
-Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Supabase (Postgres, Auth, row-level security, pg_cron, pg_net), n8n, Slack, Vitest, GitHub Actions and Vercel. Built with Claude Code.
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Supabase (Postgres, Auth, row-level security, pg_cron, pg_net), Stripe (Checkout and webhooks, test mode), n8n, Slack, Vitest, GitHub Actions and Vercel. Built with Claude Code.

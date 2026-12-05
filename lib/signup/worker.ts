@@ -89,9 +89,8 @@ export type WebhookResult =
   | { status: 400 | 401 | 409 | 429; error: string };
 
 /**
- * Handles "payment succeeded". The signup is saved first, then the member is
- * attempted once straight away. If that fails, the payment is still safe and
- * the retry worker picks it up. A repeated webhook is recorded once.
+ * Handles the simulated "payment succeeded" webhook, signed with a plain HMAC.
+ * Stripe's webhook (lib/signup/stripe.ts) ends in the same recordPayment().
  */
 export async function handlePaymentWebhook(
   deps: WorkerDeps & { webhookSecret: string },
@@ -103,6 +102,15 @@ export async function handlePaymentWebhook(
   const event = parsePaymentEvent(rawBody);
   if (!event) return { status: 400, error: "Malformed payment event" };
 
+  return recordPayment(deps, event);
+}
+
+/**
+ * A verified payment. The signup is saved first, then the member is attempted
+ * once straight away. If that fails, the payment is still safe and the retry
+ * worker picks it up. The same payment ID arriving again is recorded once.
+ */
+export async function recordPayment(deps: WorkerDeps, event: PaymentEvent): Promise<WebhookResult> {
   const { data, error } = await deps.db.rpc("record_payment", {
     secret: deps.workerSecret,
     p_sandbox_id: event.sandboxId,
@@ -127,6 +135,9 @@ export async function handlePaymentWebhook(
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Simulated IDs (pay_...) and Stripe Checkout session IDs (cs_test_...). */
+const PAYMENT_ID = /^(pay|cs)_[A-Za-z0-9_]{6,200}$/;
+
 export function parsePaymentEvent(rawBody: string): PaymentEvent | null {
   let value: unknown;
   try {
@@ -134,6 +145,11 @@ export function parsePaymentEvent(rawBody: string): PaymentEvent | null {
   } catch {
     return null;
   }
+  return validatePaymentEvent(value);
+}
+
+/** Checks every field of a payment before anything is saved, whichever provider sent it. */
+export function validatePaymentEvent(value: unknown): PaymentEvent | null {
   if (typeof value !== "object" || value === null) return null;
   const event = value as Record<string, unknown>;
   const name = typeof event.name === "string" ? event.name.trim() : "";
@@ -142,7 +158,7 @@ export function parsePaymentEvent(rawBody: string): PaymentEvent | null {
   if (
     event.type !== "payment.succeeded" ||
     typeof event.paymentId !== "string" ||
-    !/^pay_[A-Za-z0-9_]{6,60}$/.test(event.paymentId) ||
+    !PAYMENT_ID.test(event.paymentId) ||
     typeof event.sandboxId !== "string" ||
     !UUID.test(event.sandboxId) ||
     name.length < 1 ||

@@ -15,7 +15,7 @@ Plan agreed 2026-12-05. Full plan, decisions and phases in [docs/PLAN.md](docs/P
 | Phase | State |
 |---|---|
 | 1. Baseline | Done 2026-12-05: 11 tests pass, typecheck, lint and build clean, first commit on `main` |
-| 2. Stripe test mode | Not started |
+| 2. Stripe test mode | Code done 2026-12-05 on `phase-2/stripe`: Checkout, webhook, simulated fallback, 21 tests pass. Not yet tried against a real Stripe account (needs Zeki's test keys and the Stripe CLI). |
 | 3. Website | Not started |
 | 4. Join flow, outbox, follow-up | Not started |
 | 5. Staff dashboard, stress test | Not started |
