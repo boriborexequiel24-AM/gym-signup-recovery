@@ -35,6 +35,13 @@ const STATUS: Record<string, { label: string; icon: LucideIcon; style: string }>
   needs_attention: { label: "Needs a person", icon: OctagonAlert, style: "bg-critical-soft text-critical" },
 };
 
+/** The wash a signup row gets when it changes to this status (globals.css, .m-changed). */
+const FLASH: Record<string, string> = {
+  complete: "var(--ok-soft)",
+  pending: "var(--pending-soft)",
+  needs_attention: "var(--critical-soft)",
+};
+
 const ALERT_LOOK: Record<string, { label: string; icon: LucideIcon; style: string }> = {
   info: { label: "Info", icon: Info, style: "border-info/30 bg-info-soft text-info" },
   warning: { label: "Warning", icon: AlertTriangle, style: "border-warning/30 bg-warning-soft text-warning" },
@@ -62,7 +69,7 @@ export default async function StaffPage() {
           </p>
           <Link
             href="/join"
-            className="mx-auto inline-flex min-h-12 items-center gap-2 bg-primary px-5 text-[16px] font-medium text-primary-foreground transition-[background-color,transform] duration-100 ease-out hover:bg-primary-hover active:scale-[0.98]"
+            className="mx-auto inline-flex min-h-12 items-center gap-2 bg-primary px-5 text-[16px] font-medium text-primary-foreground transition-[background-color,scale] duration-100 ease-out hover:bg-primary-hover active:scale-[0.98]"
           >
             Open the join page <ArrowRight className="size-4" aria-hidden />
           </Link>
@@ -103,13 +110,13 @@ export default async function StaffPage() {
       </dl>
 
       {stuck.length > 0 && (
-        <section aria-labelledby="action-h" className="mt-6 border-l-2 border-critical bg-critical-soft px-5 py-4">
+        <section aria-labelledby="action-h" className="m-arrive mt-6 border-l-2 border-critical bg-critical-soft px-5 py-4">
           <h2 id="action-h" className="flex items-center gap-2 font-heading text-[22px] text-critical">
             <OctagonAlert className="size-5" aria-hidden /> Action needed
           </h2>
           <ul className="mt-2 grid grid-cols-1 gap-2 text-[15px]">
             {stuck.map((signup) => (
-              <li key={signup.id} className="min-w-0 wrap-anywhere">
+              <li key={signup.id} className="m-arrive min-w-0 wrap-anywhere">
                 <span className="font-medium">{signup.name}</span> paid {formatAud(signup.amount_cents)}{" "}
                 {timeAgo(signup.created_at, now)}, but the membership system refused {signup.attempts} tries. Create
                 their membership by hand, then let them know. Their temporary pass{" "}
@@ -137,8 +144,9 @@ export default async function StaffPage() {
                   <span>Access</span>
                   <span className="sr-only">Actions</span>
                 </li>
+                {/* Keyed on the status too, so a row that changes state is new and washes in its colour. */}
                 {signups.map((signup) => (
-                  <SignupRow key={signup.id} signup={signup} now={now} />
+                  <SignupRow key={`${signup.id}:${signup.status}`} signup={signup} now={now} />
                 ))}
               </ul>
             )}
@@ -152,9 +160,11 @@ export default async function StaffPage() {
               <Empty>No checkouts yet.</Empty>
             ) : (
               <ul>
-                {checkouts.map((checkout) => (
-                  <CheckoutRow key={checkout.id} checkout={checkout} replaced={replacedBy(checkout, checkouts)} now={now} />
-                ))}
+                {checkouts.map((checkout) => {
+                  const replaced = replacedBy(checkout, checkouts);
+                  const state = `${checkout.status}:${checkout.follow_up_sent_at ? "sent" : "-"}:${replaced ?? "-"}`;
+                  return <CheckoutRow key={`${checkout.id}:${state}`} checkout={checkout} replaced={replaced} now={now} />;
+                })}
               </ul>
             )}
           </Panel>
@@ -170,7 +180,7 @@ export default async function StaffPage() {
                 {members.map((member) => (
                   <li
                     key={member.id}
-                    className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-border py-2 first:border-t-0 first:pt-0"
+                    className="m-arrive flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-border py-2 first:border-t-0 first:pt-0"
                   >
                     <span className="min-w-0 wrap-anywhere">
                       <span className="font-medium tabular-nums">{member.member_number}</span> · {member.name}
@@ -210,7 +220,7 @@ export default async function StaffPage() {
               <>
                 <EventList events={events.slice(0, LOG_SHOWN)} now={now} />
                 {events.length > LOG_SHOWN && (
-                  <details className="group mt-2 border-t border-border pt-2">
+                  <details className="m-accordion group mt-2 border-t border-border pt-2">
                     <summary className="flex min-h-11 cursor-pointer list-none items-center text-[14px] font-medium underline decoration-border underline-offset-4 hover:decoration-foreground [&::-webkit-details-marker]:hidden">
                       <span className="group-open:hidden">Show {events.length - LOG_SHOWN} older steps</span>
                       <span className="hidden group-open:inline">Hide older steps</span>
@@ -248,7 +258,7 @@ function EventList({ events, now }: { events: SignupEvent[]; now: number }) {
   return (
     <ol className="grid grid-cols-1 text-[14px]">
       {events.map((event) => (
-        <li key={event.id} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-2 border-t border-border py-2 first:border-t-0 first:pt-0">
+        <li key={event.id} className="m-arrive grid grid-cols-[4.5rem_minmax(0,1fr)] gap-2 border-t border-border py-2 first:border-t-0 first:pt-0">
           <span className="text-[13px] text-muted-foreground tabular-nums">{timeAgo(event.created_at, now)}</span>
           <span className="wrap-anywhere">{event.detail}</span>
         </li>
@@ -301,7 +311,11 @@ function Tile({ label, value, tone }: { label: string; value: number; tone?: "ok
   return (
     <div className="bg-card px-4 py-3 last:col-span-2 sm:last:col-span-1">
       <dt className="text-[14px] text-muted-foreground">{label}</dt>
-      <dd className={`mt-0.5 font-heading text-[32px] leading-none tabular-nums ${tone ? color[tone] : ""}`}>{value}</dd>
+      <dd className={`mt-0.5 font-heading text-[32px] leading-none tabular-nums transition-colors duration-300 ${tone ? color[tone] : ""}`}>
+        <span key={value} className="m-tick">
+          {value}
+        </span>
+      </dd>
     </div>
   );
 }
@@ -326,7 +340,10 @@ function SignupRow({ signup, now }: { signup: Signup; now: number }) {
   const plan = isPlanId(signup.plan) ? PLANS[signup.plan].label : signup.plan;
   const tries = `${signup.attempts} ${signup.attempts === 1 ? "try" : "tries"}`;
   return (
-    <li className="grid grid-cols-1 gap-x-4 gap-y-2 border-t border-border py-3 first:border-t-0 md:grid-cols-[minmax(0,2fr)_auto_minmax(0,1fr)_auto] md:items-start md:[&:nth-child(2)]:border-t-0">
+    <li
+      style={{ "--flash": FLASH[signup.status] } as React.CSSProperties}
+      className="m-changed grid grid-cols-1 gap-x-4 gap-y-2 border-t border-border py-3 first:border-t-0 md:grid-cols-[minmax(0,2fr)_auto_minmax(0,1fr)_auto] md:items-start md:[&:nth-child(2)]:border-t-0"
+    >
       <div className="min-w-0">
         <p className="font-medium wrap-anywhere">{signup.name}</p>
         <p className="text-[14px] wrap-anywhere text-muted-foreground">{signup.email}</p>
@@ -369,7 +386,7 @@ function SignupRow({ signup, now }: { signup: Signup; now: number }) {
         <button
           aria-label={`Replay the payment webhook for ${signup.name}`}
           title="Sends the same payment again, as a provider does when it thinks a delivery failed"
-          className="min-h-11 border border-border bg-background px-3 text-[14px] font-medium whitespace-nowrap transition-[border-color,transform] duration-100 ease-out hover:border-foreground active:scale-[0.97]"
+          className="min-h-11 border border-border bg-background px-3 text-[14px] font-medium whitespace-nowrap transition-[border-color,scale] duration-100 ease-out hover:border-foreground active:scale-[0.97]"
         >
           Replay webhook
         </button>
@@ -380,17 +397,19 @@ function SignupRow({ signup, now }: { signup: Signup; now: number }) {
 
 function CheckoutRow({ checkout, replaced, now }: { checkout: Checkout; replaced: "again" | "paid" | null; now: number }) {
   const plan = isPlanId(checkout.plan) ? PLANS[checkout.plan].label : checkout.plan;
-  let state: { label: string; style: string; note: string };
+  let state: { label: string; style: string; note: string; flash: string };
   if (replaced) {
     state = {
       label: replaced === "paid" ? "Paid on another" : "Started again",
       style: "bg-raised text-muted-foreground",
+      flash: "var(--raised)",
       note: replaced === "paid" ? "They paid on a newer checkout, so no reminder" : "The newer checkout carries the reminder",
     };
   } else if (checkout.status === "paid") {
     state = {
       label: "Paid",
       style: "bg-ok-soft text-ok",
+      flash: "var(--ok-soft)",
       note: checkout.follow_up_sent_at
         ? `Paid ${timeAgo(checkout.paid_at ?? checkout.created_at, now)}, after the reminder`
         : `Paid ${timeAgo(checkout.paid_at ?? checkout.created_at, now)}, no reminder needed`,
@@ -399,12 +418,14 @@ function CheckoutRow({ checkout, replaced, now }: { checkout: Checkout; replaced
     state = {
       label: checkout.status === "expired" ? "Expired" : "Not paid",
       style: "bg-warning-soft text-warning",
+      flash: "var(--warning-soft)",
       note: `“Finish joining” email sent ${timeAgo(checkout.follow_up_sent_at, now)}`,
     };
   } else {
     state = {
       label: "Not paid yet",
       style: "bg-pending-soft text-pending",
+      flash: "var(--pending-soft)",
       note:
         timeUntil(checkout.follow_up_at, now) === "due now"
           ? "Reminder going out now"
@@ -412,7 +433,10 @@ function CheckoutRow({ checkout, replaced, now }: { checkout: Checkout; replaced
     };
   }
   return (
-    <li className="grid grid-cols-1 gap-x-4 gap-y-1 border-t border-border py-3 first:border-t-0 first:pt-0 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1.4fr)]">
+    <li
+      style={{ "--flash": state.flash } as React.CSSProperties}
+      className="m-changed grid grid-cols-1 gap-x-4 gap-y-1 border-t border-border py-3 first:border-t-0 first:pt-0 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1.4fr)]"
+    >
       <div className="min-w-0">
         <p className="font-medium wrap-anywhere">{checkout.name}</p>
         <p className="text-[14px] wrap-anywhere text-muted-foreground">{checkout.email}</p>
@@ -448,10 +472,13 @@ function HealthPanel({ health, now }: { health: MembershipHealth; now: number })
         }`}
       >
         <span
-          className={`size-3 shrink-0 ${health.state === "ok" ? "bg-ok" : health.state === "failing" ? "bg-critical" : "bg-border"}`}
+          key={`dot-${health.state}`}
+          className={`m-pop size-3 shrink-0 ${health.state === "ok" ? "bg-ok" : health.state === "failing" ? "bg-critical" : "bg-border"}`}
           aria-hidden
         />
-        {health.state === "ok" ? "Responding" : health.state === "failing" ? "Not responding" : "No calls yet"}
+        <span key={`text-${health.state}`} className="m-fade">
+          {health.state === "ok" ? "Responding" : health.state === "failing" ? "Not responding" : "No calls yet"}
+        </span>
       </p>
       <p className="mt-1 text-[15px]">
         {health.state === "ok" && `Last call answered ${timeAgo(health.lastOkAt, now)}.`}
@@ -468,7 +495,7 @@ function HealthPanel({ health, now }: { health: MembershipHealth; now: number })
           <p className="mb-1.5 text-[13px] text-muted-foreground">Last {health.calls.length} calls, oldest first</p>
           <ol className="flex flex-wrap gap-1" aria-label="Recent calls to the membership system">
             {health.calls.map((call) => (
-              <li key={call.id} className={`h-6 w-4 ${RESULT[call.result].style}`} title={`${RESULT[call.result].label}, ${timeAgo(call.at, now)}`}>
+              <li key={call.id} className={`m-grow h-6 w-4 ${RESULT[call.result].style}`} title={`${RESULT[call.result].label}, ${timeAgo(call.at, now)}`}>
                 <span className="sr-only">
                   {RESULT[call.result].label}, {timeAgo(call.at, now)}
                 </span>
@@ -492,7 +519,7 @@ function AlertRow({ alert, now }: { alert: Alert; now: number }) {
   const look = ALERT_LOOK[alert.level] ?? ALERT_LOOK.info;
   const Icon = look.icon;
   return (
-    <li className={`flex gap-2.5 border px-3 py-2.5 text-[14px] ${look.style}`}>
+    <li className={`m-arrive flex gap-2.5 border px-3 py-2.5 text-[14px] ${look.style}`}>
       <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
       <span className="min-w-0 grow wrap-anywhere">
         <span className="font-medium">{look.label}:</span> <span className="text-foreground">{alert.message}</span>

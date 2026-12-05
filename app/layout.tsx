@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { LiveMotion } from "@/components/live-motion";
 import "./globals.css";
 
 const body = Figtree({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500", "600"] });
@@ -23,7 +24,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${body.variable} ${display.variable} h-full antialiased`}>
-      <body className="min-h-full font-sans text-[16px] leading-relaxed">{children}</body>
+      <body className="min-h-full font-sans text-[16px] leading-relaxed">
+        <LiveMotion />
+        {children}
+      </body>
     </html>
   );
 }
